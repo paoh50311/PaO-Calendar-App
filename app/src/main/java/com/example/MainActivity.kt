@@ -263,7 +263,7 @@ private fun PaOCalendarApp(
                 },
                 onShareApp = {
                     coroutineScope.launch { drawerState.close() }
-                    AppShareUtils.shareDownloadLink(context)
+                    AppShareUtils.shareDownloadLink(context, language)
                 }
             )
         }

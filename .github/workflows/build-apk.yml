@@ -78,7 +78,12 @@ jobs:
           gh release create "$TAG" PaO-Calendar.apk \
             --latest \
             --title "Pa'O Calendar APK (Build #${{ github.run_number }})" \
-            --notes "Direct APK download for Pa'O Calendar (v1+v2+v3 signed)."
+            --notes "### ပအိုဝ်ႏပြက္ခဒိန် • Pa'O Calendar (Android App)
+မြန်မာ၊ ပအိုဝ်ႏ၊ ไทย၊ English ၄ ဘာသာဖြင့် အင်တာနက်မလိုဘဲ အခမဲ့အသုံးပြုနိုင်သော ပြက္ခဒိန်အက်ပ်။
+
+1. အောက်ဆုံးရှိ Assets ထဲမှ **PaO-Calendar.apk** ကို နှိပ်၍ ဒေါင်းလုဒ်ဆွဲပါ (သို့မဟုတ် [Direct Download APK](https://github.com/${{ github.repository }}/releases/latest/download/PaO-Calendar.apk))။
+2. Facebook/Messenger မှ ဝင်လာပါက ညာဘက်အပေါ် **⋮ → Open in Chrome** ဖြင့် ဖွင့်ပြီး ဒေါင်းလုဒ်ဆွဲပါ။
+3. ဖုန်းပြောနေစဉ် APK သွင်းမရတတ်၍ ဖုန်းချပြီးမှ Install လုပ်ပါ။"
 
   deploy-download-page:
     needs: build

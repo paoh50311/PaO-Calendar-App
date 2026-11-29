@@ -37,16 +37,19 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Cake
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.NoteAlt
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -1062,7 +1065,29 @@ fun AboutAppScreen(
             }
 
             Button(
-                onClick = { AppShareUtils.shareDownloadLink(context) },
+                onClick = { AppShareUtils.shareToFacebook(context, language) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF1877F2),
+                    contentColor = Color.White
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+            ) {
+                Icon(Icons.Rounded.Public, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "ဖေ့ဘုတ်ပေါ် မျှဝေမည် (Facebook)"
+                        DisplayLanguage.PAO_ONLY -> "မျှဝေဖေႏ ဖေ့ဘုတ်လောင်း (Facebook)"
+                        DisplayLanguage.THAI -> "แชร์ไปยัง Facebook"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share on Facebook"
+                    }
+                )
+            }
+
+            FilledTonalButton(
+                onClick = { AppShareUtils.shareDownloadLink(context, language) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .minimumInteractiveComponentSize()
@@ -1071,9 +1096,28 @@ fun AboutAppScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "ဒေါင်းလုဒ်လင့်ခ် ပို့မည် (Messenger / Chat)"
-                        DisplayLanguage.THAI -> "แชร์ลิงก์ดาวน์โหลด (Messenger / Line)"
-                        else -> "Share Download Link (Messenger)"
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "အခြား App သို့ ပို့မည် (Messenger / Chat)"
+                        DisplayLanguage.PAO_ONLY -> "ပို့ဖေႏ ဒေါင်းလုဒ်လင့်ခ် (Messenger / Chat)"
+                        DisplayLanguage.THAI -> "แชร์ลิงก์ให้เพื่อน (Messenger / Line)"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share Download Link (All Apps)"
+                    }
+                )
+            }
+
+            OutlinedButton(
+                onClick = { AppShareUtils.copyDownloadLink(context, language) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+            ) {
+                Icon(Icons.Rounded.ContentCopy, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "လင့်ခ်ကူးယူမည် (Copy Link)"
+                        DisplayLanguage.PAO_ONLY -> "ကူꩻယူႏလင့်ခ် (Copy Link)"
+                        DisplayLanguage.THAI -> "คัดลอกลิงก์ดาวน์โหลด"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Copy Download Link"
                     }
                 )
             }
@@ -1089,8 +1133,9 @@ fun AboutAppScreen(
                 Text(
                     when (language) {
                         DisplayLanguage.MYANMAR_BILINGUAL -> "APK ဖိုင်တိုက်ရိုက် ပို့မည် (Telegram / Bluetooth)"
+                        DisplayLanguage.PAO_ONLY -> "ပို့ဖေႏ APK ဖိုင် (Telegram / Bluetooth)"
                         DisplayLanguage.THAI -> "ส่งไฟล์ APK โดยตรง (Telegram / Bluetooth)"
-                        else -> "Share APK File (Telegram / Bluetooth)"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share APK File (Telegram / Bluetooth)"
                     }
                 )
             }

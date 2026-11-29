@@ -22,12 +22,15 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     val githubRepo = System.getenv("GITHUB_REPOSITORY").orEmpty()
-    val downloadUrl = if (githubRepo.isNotBlank()) {
-      "https://github.com/$githubRepo/releases/latest/download/PaO-Calendar.apk"
-    } else {
-      "https://github.com/paoh50311/PaO-Calendar-App/releases/latest/download/PaO-Calendar.apk"
-    }
+    val effectiveRepo = githubRepo.ifBlank { "paoh50311/PaO-Calendar-App" }
+    val owner = effectiveRepo.substringBefore("/", "paoh50311")
+    val repoName = effectiveRepo.substringAfter("/", "PaO-Calendar-App")
+    val downloadUrl = "https://github.com/$effectiveRepo/releases/latest/download/PaO-Calendar.apk"
+    val releasePageUrl = "https://github.com/$effectiveRepo/releases/latest"
+    val webPageUrl = "https://$owner.github.io/$repoName/"
     buildConfigField("String", "APP_DOWNLOAD_URL", "\"$downloadUrl\"")
+    buildConfigField("String", "APP_RELEASE_PAGE_URL", "\"$releasePageUrl\"")
+    buildConfigField("String", "APP_WEB_PAGE_URL", "\"$webPageUrl\"")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,

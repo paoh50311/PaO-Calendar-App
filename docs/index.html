@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pa'O Calendar — ပအိုဝ်ႏပြက္ခဒိန် APK Download</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ပအိုဝ်ႏပြက္ခဒိန် • Pa'O Calendar (Android App)" />
+  <meta property="og:description" content="မြန်မာ၊ ပအိုဝ်ႏ၊ ไทย၊ English ၄ ဘာသာဖြင့် အင်တာနက်မလိုဘဲ အခမဲ့အသုံးပြုနိုင်သော ရိုးရာပြက္ခဒိန်အက်ပ် ဒေါင်းလုဒ်ဆွဲရန်။" />
   <style>
     :root {
       --bg: #0f1913;
@@ -48,6 +51,18 @@
     }
     h1 { margin: 0 0 6px; font-size: 26px; }
     p { margin: 0 0 18px; color: var(--muted); line-height: 1.55; font-size: 14px; }
+    .fb-banner {
+      display: none;
+      text-align: left;
+      background: rgba(246, 200, 95, 0.14);
+      border: 1px solid rgba(246, 200, 95, 0.45);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #ffe9a8;
+    }
     .btn {
       display: block;
       width: 100%;
@@ -59,6 +74,18 @@
       font-weight: 700;
       font-size: 16px;
       box-shadow: 0 10px 24px rgba(11, 122, 64, 0.4);
+      margin-bottom: 12px;
+    }
+    .btn-chrome {
+      display: none;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: #1877f2;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 15px;
       margin-bottom: 12px;
     }
     .btn-secondary {
@@ -93,7 +120,13 @@
   <main class="card">
     <div class="badge">ANDROID • 100% OFFLINE</div>
     <h1>ပအိုဝ်ႏပြက္ခဒိန် • Pa'O Calendar</h1>
-    <p>ပအိုဝ်ႏလာ၊ လာဆန်ꩻ/လာဗွေ/လာလောင်း၊ ဥပုသ်နီꩻ၊ ပွယ်ꩻတန်ဖုံႏတွမ်ႏ မွူးနီꩻဟဝ်/ကုဲင် အင်တာနက်မလိုႏဘဲ ထွားနွောင်ꩻဒါႏ ပြက္ခဒိန်အက်ပ်</p>
+    <p>မြန်မာ၊ ပအိုဝ်ႏ၊ ไทย၊ English ၄ ဘာသာဖြင့် ပအိုဝ်ႏလာ၊ ဥပုသ်နီꩻ၊ ပွယ်ꩻတန်ဖုံႏတွမ်ႏ မွူးနီꩻဟဝ်/ကုဲင် အင်တာနက်မလိုႏဘဲ ထွားနွောင်ꩻဒါႏ ပြက္ခဒိန်အက်ပ်</p>
+
+    <div id="fbBanner" class="fb-banner">
+      <b>Facebook / Messenger မှ ဝင်ရောက်ထားပါသည်</b><br />
+      ဒေါင်းလုဒ်မရပါက အောက်ပါ <b>Open in Chrome</b> ခလုတ်ကို နှိပ်ပါ (သို့) ညာဘက်အပေါ် <b>⋮</b> မှ <b>Open in external browser</b> ကို နှိပ်၍ ဒေါင်းပါ။
+    </div>
+    <a id="chromeLink" class="btn-chrome" href="#">Chrome ဖြင့်ဖွင့်၍ ဒေါင်းမည် (Open in Chrome)</a>
 
     <a id="apkLink" class="btn" href="#">Download APK (ဖုန်းထဲထည့်ရန် ဒေါင်းလုဒ်ဆွဲပါ)</a>
     <a id="releasesLink" class="btn-secondary" href="#">View All Releases</a>
@@ -119,8 +152,18 @@
       var owner = host.endsWith(".github.io") ? host.split(".")[0] : "paoh50311";
       var repo = (host.endsWith(".github.io") && pathParts.length > 0) ? pathParts[0] : "PaO-Calendar-App";
       var base = "https://github.com/" + owner + "/" + repo + "/releases/latest";
-      document.getElementById("apkLink").href = base + "/download/PaO-Calendar.apk";
+      var apkUrl = base + "/download/PaO-Calendar.apk";
+      document.getElementById("apkLink").href = apkUrl;
       document.getElementById("releasesLink").href = base;
+
+      var ua = navigator.userAgent || "";
+      if (/FBAN|FBAV|FB_IAB|Messenger/i.test(ua)) {
+        document.getElementById("fbBanner").style.display = "block";
+        var chromeBtn = document.getElementById("chromeLink");
+        chromeBtn.style.display = "block";
+        var stripped = window.location.href.replace(/^https?:\/\//i, "");
+        chromeBtn.href = "intent://" + stripped + "#Intent;scheme=https;package=com.android.chrome;end";
+      }
     })();
   </script>
 </body>

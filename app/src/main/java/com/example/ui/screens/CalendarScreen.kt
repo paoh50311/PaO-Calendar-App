@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.FileUpload
@@ -45,10 +46,12 @@ import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.NoteAlt
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -468,7 +471,32 @@ private fun CalendarHeroHeader3D(
                     Button(
                         onClick = {
                             showShareDialog = false
-                            AppShareUtils.shareDownloadLink(context)
+                            AppShareUtils.shareToFacebook(context, language)
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF1877F2),
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("dialog_share_facebook_button")
+                    ) {
+                        Icon(imageVector = Icons.Rounded.Public, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = when (language) {
+                                DisplayLanguage.MYANMAR_BILINGUAL -> "ဖေ့ဘုတ်ပေါ် မျှဝေမည် (Facebook)"
+                                DisplayLanguage.PAO_ONLY -> "မျှဝေဖေႏ ဖေ့ဘုတ်လောင်း (Facebook)"
+                                DisplayLanguage.THAI -> "แชร์ไปยัง Facebook"
+                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share on Facebook"
+                            }
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = {
+                            showShareDialog = false
+                            AppShareUtils.shareDownloadLink(context, language)
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -479,14 +507,35 @@ private fun CalendarHeroHeader3D(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = when (language) {
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "ဒေါင်းလုဒ်လင့်ခ် ပို့မည် (Messenger / Chat)"
+                                DisplayLanguage.MYANMAR_BILINGUAL -> "အခြား App သို့ ပို့မည် (Messenger / Chat)"
                                 DisplayLanguage.PAO_ONLY -> "ပို့ဖေႏ ဒေါင်းလုဒ်လင့်ခ် (Messenger / Chat)"
-                                DisplayLanguage.THAI -> "แชร์ลิงก์ดาวน์โหลด (Messenger / Line)"
-                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share Download Link (Messenger)"
+                                DisplayLanguage.THAI -> "แชร์ลิงก์ให้เพื่อน (Messenger / Line)"
+                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share Download Link (All Apps)"
                             }
                         )
                     }
-                    FilledTonalButton(
+                    OutlinedButton(
+                        onClick = {
+                            showShareDialog = false
+                            AppShareUtils.copyDownloadLink(context, language)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("dialog_copy_link_button")
+                    ) {
+                        Icon(imageVector = Icons.Rounded.ContentCopy, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = when (language) {
+                                DisplayLanguage.MYANMAR_BILINGUAL -> "လင့်ခ်ကူးယူမည် (Copy Link)"
+                                DisplayLanguage.PAO_ONLY -> "ကူꩻယူႏလင့်ခ် (Copy Link)"
+                                DisplayLanguage.THAI -> "คัดลอกลิงก์ดาวน์โหลด"
+                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Copy Download Link"
+                            }
+                        )
+                    }
+                    OutlinedButton(
                         onClick = {
                             showShareDialog = false
                             AppShareUtils.shareApkFile(context)
