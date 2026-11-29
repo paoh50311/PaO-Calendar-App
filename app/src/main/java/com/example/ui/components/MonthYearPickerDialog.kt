@@ -44,6 +44,7 @@ fun MonthYearPickerDialog(
     language: DisplayLanguage,
     numeralStyle: NumeralStyle,
     onSelectMonth: (YearMonth) -> Unit,
+    onJumpToToday: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     var selectedYear by remember { mutableIntStateOf(initialMonth.year) }
@@ -126,6 +127,27 @@ fun MonthYearPickerDialog(
                     }
                 }
             }
+        },
+        dismissButton = if (onJumpToToday != null) {
+            {
+                TextButton(
+                    onClick = {
+                        onJumpToToday()
+                        onDismiss()
+                    }
+                ) {
+                    Text(
+                        when (language) {
+                            DisplayLanguage.PAO_ONLY -> "ဟန်ႏနီꩻ"
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "ယနေ့"
+                            DisplayLanguage.THAI -> "วันนี้"
+                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Today"
+                        }
+                    )
+                }
+            }
+        } else {
+            null
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {

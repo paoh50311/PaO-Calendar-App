@@ -24,6 +24,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -159,7 +160,7 @@ fun Glossy3DIconBadge(
             if (onClick != null) {
                 Modifier.clickable(
                     interactionSource = interactionSource,
-                    indication = null,
+                    indication = ripple(bounded = false, radius = size * 0.72f),
                     onClick = onClick
                 )
             } else {

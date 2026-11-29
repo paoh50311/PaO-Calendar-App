@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -75,6 +76,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -139,6 +141,7 @@ fun CalendarScreen(
             language = preferences.language,
             numeralStyle = preferences.numeralStyle,
             onSelectMonth = onSelectMonthYear,
+            onJumpToToday = onJumpToToday,
             onDismiss = { showMonthPicker = false }
         )
     }
@@ -168,7 +171,7 @@ fun CalendarScreen(
             onOpenDrawer = onOpenDrawer,
             onOpenNotifications = { showUpcomingDialog = true },
             onOpenSearch = { showSearchDialog = true },
-            onJumpToToday = onJumpToToday
+            onOpenMonthPicker = { showMonthPicker = true }
         )
 
         QuickLanguageSwitcherBar3D(
@@ -278,7 +281,7 @@ private fun CalendarUtilityTopBar(
     onOpenDrawer: () -> Unit,
     onOpenNotifications: () -> Unit,
     onOpenSearch: () -> Unit,
-    onJumpToToday: () -> Unit
+    onOpenMonthPicker: () -> Unit
 ) {
     val language = preferences.language
     val numerals = preferences.numeralStyle
@@ -354,14 +357,14 @@ private fun CalendarUtilityTopBar(
                 testTagName = "top_search_button"
             )
             Glossy3DIconBadge(
-                icon = Icons.Rounded.CalendarToday,
-                contentDescription = stringResource(R.string.cd_jump_today),
+                icon = Icons.Rounded.CalendarMonth,
+                contentDescription = stringResource(R.string.cd_select_month_year),
                 size = 36.dp,
                 topColor = Color(0xFFD6543A),
                 bottomColor = Color(0xFF9E2F1A),
                 lipColor = Color(0xFF5D190C),
-                onClick = onJumpToToday,
-                testTagName = "top_today_button"
+                onClick = onOpenMonthPicker,
+                testTagName = "top_month_picker_button"
             )
         }
     }
@@ -963,7 +966,7 @@ private fun CalendarDayTile3D(
             modifier = Modifier
                 .fillMaxWidth()
                 .minimumInteractiveComponentSize()
-                .height(58.dp)
+                .height(62.dp)
                 .clip(shape)
                 .background(faceColor)
                 .then(
@@ -982,7 +985,7 @@ private fun CalendarDayTile3D(
                     }
                 )
                 .clickable(onClick = onClick)
-                .padding(horizontal = 2.dp, vertical = 4.dp)
+                .padding(horizontal = 1.dp, vertical = 4.dp)
                 .testTag("day_cell_${cell.date}"),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
@@ -998,10 +1001,13 @@ private fun CalendarDayTile3D(
 
             Text(
                 text = lunarLabel,
-                fontSize = 9.5.sp,
-                lineHeight = 11.sp,
+                fontFamily = FontFamily.Default,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 10.sp,
+                lineHeight = 13.sp,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
                 color = secondaryTextColor,
                 textAlign = TextAlign.Center
             )
