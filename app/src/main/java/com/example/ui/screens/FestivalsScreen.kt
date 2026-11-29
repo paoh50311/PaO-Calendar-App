@@ -57,6 +57,8 @@ import com.example.model.HolidayCategory
 import com.example.model.PaOMonthInfo
 import com.example.model.UserPreferences
 import com.example.model.YearHolidayEntry
+import com.example.ui.components.Extruded3DText
+import com.example.ui.components.Glossy3DIconBadge
 import com.example.ui.components.Sculpted3DCard
 import com.example.ui.theme.FullMoonGold
 import com.example.ui.theme.SabbathTeal
@@ -123,20 +125,25 @@ fun FestivalsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
-                                    "ပွဲတော်များနှင့် ရက်ထူးရက်မြတ်"
-                                } else {
-                                    "ပွယ်ꩻတန်တွမ်ႏ မွူးနီꩻထူꩻဖုံႏ"
+                            Extruded3DText(
+                                text = when (language) {
+                                    DisplayLanguage.MYANMAR_BILINGUAL -> "ပွဲတော်များနှင့် ရက်ထူးရက်မြတ်"
+                                    DisplayLanguage.THAI -> "วันสำคัญและเทศกาลประจำปี"
+                                    DisplayLanguage.ENGLISH -> "Holidays & Cultural Festivals"
+                                    DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ပွယ်ꩻတန်တွမ်ႏ မွူးနီꩻထူꩻဖုံႏ"
                                 },
                                 style = MaterialTheme.typography.titleLarge,
-                                color = Color(0xFFFFFAF0)
+                                color = Color(0xFFFFFAF0),
+                                extrudeColor = Color(0xFF0A1410),
+                                depthDp = 1.5.dp,
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = if (language == DisplayLanguage.PAO_ONLY) {
-                                    "နျꩻမွူးနီꩻတဲင် ထွားချာပြက္ခဒိန်ကိုလꩻ"
-                                } else {
-                                    "Pa'O Festivals, Uposatha & 12 Lunar Months"
+                                text = when (language) {
+                                    DisplayLanguage.PAO_ONLY -> "နျꩻမွူးနီꩻတဲင် ထွားချာပြက္ခဒိန်ကိုလꩻ"
+                                    DisplayLanguage.MYANMAR_BILINGUAL -> "နေ့ရက်ကိုနှိပ်၍ ပြက္ခဒိန်တွင် ကြည့်ရှုနိုင်သည်"
+                                    DisplayLanguage.THAI -> "ประเพณีปะโอ วันพระ และปฏิทินจันทรคติ 12 เดือน"
+                                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O Festivals, Uposatha & 12 Lunar Months"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color(0xFFE7DCCB)
@@ -148,25 +155,41 @@ fun FestivalsScreen(
                                 shape = RoundedCornerShape(50),
                                 color = Color.White.copy(alpha = 0.16f)
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    IconButton(
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                ) {
+                                    Glossy3DIconBadge(
+                                        icon = Icons.Rounded.ChevronLeft,
+                                        contentDescription = "Previous year",
+                                        size = 34.dp,
+                                        shape = androidx.compose.foundation.shape.CircleShape,
+                                        topColor = Color(0xFFD6543A),
+                                        bottomColor = Color(0xFF9E2F1A),
+                                        lipColor = Color(0xFF561509),
                                         onClick = { onChangeYear(state.festivalYear - 1) },
-                                        modifier = Modifier.testTag("festival_prev_year")
-                                    ) {
-                                        Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous year", tint = Color.White)
-                                    }
-                                    Text(
+                                        testTagName = "festival_prev_year"
+                                    )
+                                    Extruded3DText(
                                         text = PaOCalendarEngine.formatDigits(state.festivalYear, numerals),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFF6C85F)
+                                        color = Color(0xFFF6C85F),
+                                        extrudeColor = Color(0xFF3E2200),
+                                        depthDp = 1.2.dp,
+                                        modifier = Modifier.padding(horizontal = 6.dp)
                                     )
-                                    IconButton(
+                                    Glossy3DIconBadge(
+                                        icon = Icons.Rounded.ChevronRight,
+                                        contentDescription = "Next year",
+                                        size = 34.dp,
+                                        shape = androidx.compose.foundation.shape.CircleShape,
+                                        topColor = Color(0xFFD6543A),
+                                        bottomColor = Color(0xFF9E2F1A),
+                                        lipColor = Color(0xFF561509),
                                         onClick = { onChangeYear(state.festivalYear + 1) },
-                                        modifier = Modifier.testTag("festival_next_year")
-                                    ) {
-                                        Icon(Icons.Rounded.ChevronRight, contentDescription = "Next year", tint = Color.White)
-                                    }
+                                        testTagName = "festival_next_year"
+                                    )
                                 }
                             }
                         }
@@ -188,7 +211,16 @@ fun FestivalsScreen(
                         showMonthsGuide = false
                         onSelectFilter(FestivalFilter.ALL)
                     },
-                    label = { Text(if (language == DisplayLanguage.PAO_ONLY) "ကားကအဝ်ႏ" else "All Holidays") },
+                    label = {
+                        Text(
+                            when (language) {
+                                DisplayLanguage.PAO_ONLY -> "ကားကအဝ်ႏ"
+                                DisplayLanguage.MYANMAR_BILINGUAL -> "အားလုံး"
+                                DisplayLanguage.THAI -> "ทั้งหมด"
+                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "All Holidays"
+                            }
+                        )
+                    },
                     modifier = Modifier.testTag("filter_all_holidays")
                 )
                 FilterChip(
@@ -197,7 +229,16 @@ fun FestivalsScreen(
                         showMonthsGuide = false
                         onSelectFilter(FestivalFilter.PAO_CULTURAL)
                     },
-                    label = { Text(if (language == DisplayLanguage.PAO_ONLY) "ပအိုဝ်ႏယေန်ႏငဲ" else "Pa'O Heritage") },
+                    label = {
+                        Text(
+                            when (language) {
+                                DisplayLanguage.PAO_ONLY -> "ပအိုဝ်ႏယေန်ႏငဲ"
+                                DisplayLanguage.MYANMAR_BILINGUAL -> "ပအိုဝ်းရိုးရာ"
+                                DisplayLanguage.THAI -> "วัฒนธรรมปะโอ"
+                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O Heritage"
+                            }
+                        )
+                    },
                     modifier = Modifier.testTag("filter_pao_cultural")
                 )
                 FilterChip(
@@ -206,13 +247,31 @@ fun FestivalsScreen(
                         showMonthsGuide = false
                         onSelectFilter(FestivalFilter.UPOSATHA_FULL_MOON)
                     },
-                    label = { Text(if (language == DisplayLanguage.PAO_ONLY) "လာဗွေ/ဥပုသ်" else "Full Moon") },
+                    label = {
+                        Text(
+                            when (language) {
+                                DisplayLanguage.PAO_ONLY -> "လာဗွေ/ဥပုသ်"
+                                DisplayLanguage.MYANMAR_BILINGUAL -> "လပြည့်/ဥပုသ်"
+                                DisplayLanguage.THAI -> "วันเพ็ญ/วันพระ"
+                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Full Moon"
+                            }
+                        )
+                    },
                     modifier = Modifier.testTag("filter_full_moon")
                 )
                 FilterChip(
                     selected = showMonthsGuide,
                     onClick = { showMonthsGuide = true },
-                    label = { Text(if (language == DisplayLanguage.PAO_ONLY) "ပအိုဝ်ႏလာ ၁၂ လာ" else "12 Pa'O Months") },
+                    label = {
+                        Text(
+                            when (language) {
+                                DisplayLanguage.PAO_ONLY -> "ပအိုဝ်ႏလာ ၁၂ လာ"
+                                DisplayLanguage.MYANMAR_BILINGUAL -> "၁၂ လရာသီ"
+                                DisplayLanguage.THAI -> "เดือนปะโอ 12 เดือน"
+                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "12 Pa'O Months"
+                            }
+                        )
+                    },
                     modifier = Modifier.testTag("filter_twelve_months")
                 )
             }
@@ -254,7 +313,8 @@ private fun HolidayListCard3D(
 ) {
     val language = preferences.language
     val numerals = preferences.numeralStyle
-    val dateFmt = DateTimeFormatter.ofPattern("d MMM yyyy (EEE)", Locale.ENGLISH)
+    val dateLocale = if (language == DisplayLanguage.THAI) Locale("th", "TH") else Locale.ENGLISH
+    val dateFmt = DateTimeFormatter.ofPattern("d MMM yyyy (EEE)", dateLocale)
     val mainHoliday = entry.holidays.first()
     val isPaoCultural = entry.holidays.any { it.category == HolidayCategory.PAO_CULTURAL }
     val isReligious = mainHoliday.category == HolidayCategory.RELIGIOUS
@@ -331,13 +391,8 @@ private fun HolidayListCard3D(
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                val title = when (language) {
-                    DisplayLanguage.PAO_ONLY -> mainHoliday.titlePao
-                    DisplayLanguage.PAO_BILINGUAL -> "${mainHoliday.titlePao} • ${mainHoliday.titleEn}"
-                    DisplayLanguage.MYANMAR_BILINGUAL -> "${mainHoliday.titleMm} • ${mainHoliday.titleEn}"
-                }
                 Text(
-                    text = title,
+                    text = mainHoliday.localizedTitleShort(language),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -416,16 +471,19 @@ private fun PaOMonthGuideCard3D(
                         DisplayLanguage.PAO_ONLY -> "${monthInfo.namePao}လာ"
                         DisplayLanguage.PAO_BILINGUAL -> "${monthInfo.namePao}လာ (${monthInfo.nameMm} • ${monthInfo.nameEn})"
                         DisplayLanguage.MYANMAR_BILINGUAL -> "${monthInfo.nameMm} (${monthInfo.namePao} • ${monthInfo.nameEn})"
+                        DisplayLanguage.THAI -> monthInfo.nameTh
+                        DisplayLanguage.ENGLISH -> "${monthInfo.nameEn} (${monthInfo.namePao})"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = if (language == DisplayLanguage.PAO_ONLY) {
-                        monthInfo.significancePao
-                    } else {
-                        "${monthInfo.significancePao}\n${monthInfo.significanceEn}"
+                    text = when (language) {
+                        DisplayLanguage.PAO_ONLY -> monthInfo.significancePao
+                        DisplayLanguage.THAI -> monthInfo.significanceTh
+                        DisplayLanguage.ENGLISH -> monthInfo.significanceEn
+                        else -> "${monthInfo.significancePao}\n${monthInfo.significanceEn}"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

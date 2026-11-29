@@ -33,12 +33,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.NoteAlt
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -46,6 +52,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -76,14 +84,20 @@ import androidx.compose.ui.zIndex
 import com.example.R
 import com.example.calendar.PaOCalendarEngine
 import com.example.model.CalendarDayCell
+import com.example.model.CalendarNote
 import com.example.model.DisplayLanguage
 import com.example.model.HolidayCategory
 import com.example.model.MoonPhase
 import com.example.model.UserPreferences
 import com.example.ui.components.DayDetailPanel
+import com.example.ui.components.Extruded3DText
+import com.example.ui.components.Glossy3DIconBadge
+import com.example.ui.components.HolidaySearchDialog
+import com.example.ui.components.MiniGem3D
 import com.example.ui.components.MonthYearPickerDialog
 import com.example.ui.components.PaoWovenDiamondStrip
 import com.example.ui.components.Sculpted3DCard
+import com.example.ui.components.UpcomingEventsQuickDialog
 import com.example.ui.theme.FullMoonGold
 import com.example.ui.theme.NewMoonIndigo
 import com.example.ui.theme.SabbathTeal
@@ -97,14 +111,27 @@ import java.time.YearMonth
 fun CalendarScreen(
     state: CalendarUiState,
     preferences: UserPreferences,
+    notes: List<CalendarNote>,
+    onOpenDrawer: () -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     onSelectDate: (LocalDate) -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onSelectMonthYear: (YearMonth) -> Unit,
     onJumpToToday: () -> Unit,
+    onSelectLanguage: (DisplayLanguage) -> Unit,
+    onAddNote: (LocalDate, String, String) -> Unit,
+    onDeleteNote: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showMonthPicker by remember { mutableStateOf(false) }
+    var showSearchDialog by remember { mutableStateOf(false) }
+    var showUpcomingDialog by remember { mutableStateOf(false) }
+
+    val selectedDateNotes = remember(notes, state.selectedDate) {
+        val iso = state.selectedDate.toString()
+        notes.filter { it.dateIso == iso }
+    }
 
     if (showMonthPicker) {
         MonthYearPickerDialog(
@@ -116,21 +143,98 @@ fun CalendarScreen(
         )
     }
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val isWideScreen = maxWidth >= 720.dp
+    if (showSearchDialog) {
+        HolidaySearchDialog(
+            year = state.displayedMonth.year,
+            preferences = preferences,
+            onSelectDate = onSelectDate,
+            onDismiss = { showSearchDialog = false }
+        )
+    }
 
-        if (isWideScreen) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
+    if (showUpcomingDialog) {
+        UpcomingEventsQuickDialog(
+            preferences = preferences,
+            onJumpToDate = onSelectDate,
+            onOpenSettings = onOpenNotificationSettings,
+            onDismiss = { showUpcomingDialog = false }
+        )
+    }
+
+    Column(modifier = modifier.fillMaxSize()) {
+        CalendarUtilityTopBar(
+            state = state,
+            preferences = preferences,
+            onOpenDrawer = onOpenDrawer,
+            onOpenNotifications = { showUpcomingDialog = true },
+            onOpenSearch = { showSearchDialog = true },
+            onJumpToToday = onJumpToToday
+        )
+
+        QuickLanguageSwitcherBar3D(
+            selectedLanguage = preferences.language,
+            onSelectLanguage = onSelectLanguage
+        )
+
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val isWideScreen = maxWidth >= 720.dp
+
+            if (isWideScreen) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1.25f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                    ) {
+                        CalendarHeroHeader3D(
+                            state = state,
+                            preferences = preferences,
+                            onPreviousMonth = onPreviousMonth,
+                            onNextMonth = onNextMonth,
+                            onOpenPicker = { showMonthPicker = true },
+                            onJumpToToday = onJumpToToday
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        CalendarMonthGridCard3D(
+                            state = state,
+                            preferences = preferences,
+                            onSelectDate = onSelectDate
+                        )
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .weight(0.95f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        DayDetailPanel(
+                            selectedDate = state.selectedDate,
+                            lunarDate = state.selectedLunarDate,
+                            preferences = preferences
+                        )
+                        SelectedDateNotesCard(
+                            selectedDate = state.selectedDate,
+                            notes = selectedDateNotes,
+                            language = preferences.language,
+                            onAddNote = onAddNote,
+                            onDeleteNote = onDeleteNote
+                        )
+                    }
+                }
+            } else {
                 Column(
                     modifier = Modifier
-                        .weight(1.25f)
-                        .fillMaxHeight()
+                        .fillMaxSize()
                         .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
                     CalendarHeroHeader3D(
                         state = state,
@@ -140,55 +244,191 @@ fun CalendarScreen(
                         onOpenPicker = { showMonthPicker = true },
                         onJumpToToday = onJumpToToday
                     )
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     CalendarMonthGridCard3D(
                         state = state,
                         preferences = preferences,
                         onSelectDate = onSelectDate
                     )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .weight(0.95f)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
-                ) {
+                    Spacer(modifier = Modifier.height(14.dp))
                     DayDetailPanel(
                         selectedDate = state.selectedDate,
                         lunarDate = state.selectedLunarDate,
                         preferences = preferences
                     )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    SelectedDateNotesCard(
+                        selectedDate = state.selectedDate,
+                        notes = selectedDateNotes,
+                        language = preferences.language,
+                        onAddNote = onAddNote,
+                        onDeleteNote = onDeleteNote
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
                 }
             }
-        } else {
-            Column(
+        }
+    }
+}
+
+@Composable
+private fun CalendarUtilityTopBar(
+    state: CalendarUiState,
+    preferences: UserPreferences,
+    onOpenDrawer: () -> Unit,
+    onOpenNotifications: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onJumpToToday: () -> Unit
+) {
+    val language = preferences.language
+    val numerals = preferences.numeralStyle
+    val lunar = state.selectedLunarDate
+    val monthStr = PaOCalendarEngine.getMonthName(
+        lunar.monthIndex,
+        lunar.monthType,
+        lunar.yearType,
+        language
+    )
+    val phaseStr = PaOCalendarEngine.getMoonPhaseShort(lunar.moonPhase, language)
+    val dayStr = PaOCalendarEngine.formatDigits(lunar.fortnightDay, numerals)
+
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.94f),
+        shadowElevation = 4.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Glossy3DIconBadge(
+                icon = Icons.Rounded.Menu,
+                contentDescription = "Open menu",
+                size = 38.dp,
+                topColor = Color(0xFF1F7A4D),
+                bottomColor = Color(0xFF0E492C),
+                lipColor = Color(0xFF072B1A),
+                onClick = onOpenDrawer,
+                testTagName = "open_drawer_button"
+            )
+
+            Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                Extruded3DText(
+                    text = "$monthStr $phaseStr $dayStr",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    depthDp = 1.1.dp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = PaOCalendarEngine.getWeekdayName(lunar.weekday, language),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+            }
+
+            Glossy3DIconBadge(
+                icon = Icons.Rounded.Notifications,
+                contentDescription = "Upcoming Sabbath & Holidays",
+                size = 36.dp,
+                topColor = Color(0xFFE79D1B),
+                bottomColor = Color(0xFFB36D04),
+                lipColor = Color(0xFF6B3F00),
+                onClick = onOpenNotifications,
+                testTagName = "top_notifications_button"
+            )
+            Glossy3DIconBadge(
+                icon = Icons.Rounded.Search,
+                contentDescription = "Search holidays",
+                size = 36.dp,
+                topColor = Color(0xFF3E64B5),
+                bottomColor = Color(0xFF233E7D),
+                lipColor = Color(0xFF12234D),
+                onClick = onOpenSearch,
+                testTagName = "top_search_button"
+            )
+            Glossy3DIconBadge(
+                icon = Icons.Rounded.CalendarToday,
+                contentDescription = stringResource(R.string.cd_jump_today),
+                size = 36.dp,
+                topColor = Color(0xFFD6543A),
+                bottomColor = Color(0xFF9E2F1A),
+                lipColor = Color(0xFF5D190C),
+                onClick = onJumpToToday,
+                testTagName = "top_today_button"
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickLanguageSwitcherBar3D(
+    selectedLanguage: DisplayLanguage,
+    onSelectLanguage: (DisplayLanguage) -> Unit
+) {
+    val quickLanguages = remember {
+        listOf(
+            DisplayLanguage.MYANMAR_BILINGUAL to "မြန်မာ",
+            DisplayLanguage.PAO_ONLY to "ပအိုဝ်ႏ",
+            DisplayLanguage.THAI to "ไทย",
+            DisplayLanguage.ENGLISH to "English"
+        )
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        quickLanguages.forEach { (lang, label) ->
+            val isSelected = selectedLanguage == lang ||
+                (selectedLanguage == DisplayLanguage.PAO_BILINGUAL && lang == DisplayLanguage.PAO_ONLY)
+            val pillShape = RoundedCornerShape(50)
+            val lipColor = if (isSelected) Color(0xFF7D2111) else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+            val faceColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
+            val textColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+
+            Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .weight(1f)
+                    .shadow(if (isSelected) 5.dp else 2.dp, pillShape)
+                    .clip(pillShape)
+                    .background(lipColor)
+                    .padding(bottom = if (isSelected) 2.5.dp else 1.5.dp)
             ) {
-                CalendarHeroHeader3D(
-                    state = state,
-                    preferences = preferences,
-                    onPreviousMonth = onPreviousMonth,
-                    onNextMonth = onNextMonth,
-                    onOpenPicker = { showMonthPicker = true },
-                    onJumpToToday = onJumpToToday
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                CalendarMonthGridCard3D(
-                    state = state,
-                    preferences = preferences,
-                    onSelectDate = onSelectDate
-                )
-                Spacer(modifier = Modifier.height(14.dp))
-                DayDetailPanel(
-                    selectedDate = state.selectedDate,
-                    lunarDate = state.selectedLunarDate,
-                    preferences = preferences
-                )
-                Spacer(modifier = Modifier.height(14.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(pillShape)
+                        .background(faceColor)
+                        .border(
+                            width = 0.8.dp,
+                            color = Color.White.copy(alpha = if (isSelected) 0.35f else 0.45f),
+                            shape = pillShape
+                        )
+                        .clickable { onSelectLanguage(lang) }
+                        .padding(vertical = 7.dp, horizontal = 4.dp)
+                        .testTag("quick_lang_${lang.name}"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Extruded3DText(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                        color = textColor,
+                        extrudeColor = if (isSelected) Color(0xFF4D1308) else Color.Black.copy(alpha = 0.14f),
+                        depthDp = if (isSelected) 1.dp else 0.6.dp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
@@ -215,7 +455,8 @@ private fun CalendarHeroHeader3D(
                     text = when (language) {
                         DisplayLanguage.PAO_ONLY -> "မျှဝေနယ်ꩻ လွိုက်ရွေꩻ"
                         DisplayLanguage.MYANMAR_BILINGUAL -> "မျှဝေမည့်နည်းလမ်း ရွေးချယ်ပါ"
-                        DisplayLanguage.PAO_BILINGUAL -> "Share Pa'O Calendar"
+                        DisplayLanguage.THAI -> "เลือกวิธีแชร์แอป"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share Pa'O Calendar"
                     }
                 )
             },
@@ -234,10 +475,11 @@ private fun CalendarHeroHeader3D(
                         Icon(imageVector = Icons.Rounded.Link, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
-                                "ဒေါင်းလုဒ်လင့်ခ် ပို့မည် (Messenger / Chat)"
-                            } else {
-                                "Share Download Link (Messenger)"
+                            text = when (language) {
+                                DisplayLanguage.MYANMAR_BILINGUAL -> "ဒေါင်းလုဒ်လင့်ခ် ပို့မည် (Messenger / Chat)"
+                                DisplayLanguage.PAO_ONLY -> "ပို့ဖေႏ ဒေါင်းလုဒ်လင့်ခ် (Messenger / Chat)"
+                                DisplayLanguage.THAI -> "แชร์ลิงก์ดาวน์โหลด (Messenger / Line)"
+                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share Download Link (Messenger)"
                             }
                         )
                     }
@@ -254,10 +496,11 @@ private fun CalendarHeroHeader3D(
                         Icon(imageVector = Icons.Rounded.FileUpload, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
-                                "APK ဖိုင်တိုက်ရိုက် ပို့မည် (Telegram / Bluetooth)"
-                            } else {
-                                "Share APK File (Telegram / Bluetooth)"
+                            text = when (language) {
+                                DisplayLanguage.MYANMAR_BILINGUAL -> "APK ဖိုင်တိုက်ရိုက် ပို့မည် (Telegram / Bluetooth)"
+                                DisplayLanguage.PAO_ONLY -> "ပို့ဖေႏ APK ဖိုင် (Telegram / Bluetooth)"
+                                DisplayLanguage.THAI -> "ส่งไฟล์ APK โดยตรง (Telegram / Bluetooth)"
+                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share APK File (Telegram / Bluetooth)"
                             }
                         )
                     }
@@ -265,7 +508,14 @@ private fun CalendarHeroHeader3D(
             },
             confirmButton = {
                 TextButton(onClick = { showShareDialog = false }) {
-                    Text(if (language == DisplayLanguage.MYANMAR_BILINGUAL) "ပိတ်မည်" else "Close")
+                    Text(
+                        when (language) {
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "ပိတ်မည်"
+                            DisplayLanguage.PAO_ONLY -> "ပေ့ꩻ"
+                            DisplayLanguage.THAI -> "ปิด"
+                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Close"
+                        }
+                    )
                 }
             }
         )
@@ -329,14 +579,17 @@ private fun CalendarHeroHeader3D(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
-                                    "မြန်မာပြက္ခဒိန်"
-                                } else {
-                                    "ပအိုဝ်ႏပြက္ခဒိန်"
+                            Extruded3DText(
+                                text = when (language) {
+                                    DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာပြက္ခဒိန်"
+                                    DisplayLanguage.THAI -> "ปฏิทินปะโอ • พม่า"
+                                    DisplayLanguage.ENGLISH -> "Pa'O Calendar"
+                                    DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ပအိုဝ်ႏပြက္ခဒိန်"
                                 },
                                 style = MaterialTheme.typography.labelLarge,
-                                color = Color(0xFFF6C85F),
+                                color = Color(0xFFFFD86B),
+                                extrudeColor = Color(0xFF3E2200),
+                                depthDp = 1.2.dp,
                                 fontWeight = FontWeight.Bold
                             )
                             Row(
@@ -347,32 +600,38 @@ private fun CalendarHeroHeader3D(
                                     .testTag("month_year_picker_button"),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
+                                Extruded3DText(
                                     text = PaOCalendarEngine.formatGregorianMonthTitle(
                                         state.displayedMonth,
                                         language,
                                         numerals
                                     ),
                                     style = MaterialTheme.typography.headlineSmall,
-                                    color = Color(0xFFFFFAF0)
+                                    color = Color(0xFFFFFAF0),
+                                    extrudeColor = Color(0xFF0A1410),
+                                    depthDp = 1.8.dp,
+                                    fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Icon(
                                     imageVector = Icons.Rounded.ExpandMore,
                                     contentDescription = stringResource(R.string.cd_select_month_year),
-                                    tint = Color(0xFFE7DCCB)
+                                    tint = Color(0xFFFFE5B4)
                                 )
                             }
                             if (lunarMonthSpan.isNotEmpty()) {
                                 val myYear = PaOCalendarEngine.formatDigits(state.selectedLunarDate.myanmarYear, numerals)
-                                Text(
-                                    text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
-                                        "$lunarMonthSpan • $myYear ခုနှစ်"
-                                    } else {
-                                        "$lunarMonthSpan • နေင်ႏ $myYear ဗာႏ"
+                                Extruded3DText(
+                                    text = when (language) {
+                                        DisplayLanguage.MYANMAR_BILINGUAL -> "$lunarMonthSpan • $myYear ခုနှစ်"
+                                        DisplayLanguage.THAI -> "$lunarMonthSpan • จ.ศ. ${state.selectedLunarDate.myanmarYear}"
+                                        DisplayLanguage.ENGLISH -> "$lunarMonthSpan • ME ${state.selectedLunarDate.myanmarYear}"
+                                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "$lunarMonthSpan • နေင်ႏ $myYear ဗာႏ"
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Color(0xFFEBDCCB)
+                                    color = Color(0xFFFBE9D2),
+                                    extrudeColor = Color(0xFF09140E),
+                                    depthDp = 1.1.dp
                                 )
                             }
                         }
@@ -381,31 +640,23 @@ private fun CalendarHeroHeader3D(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
+                            Glossy3DIconBadge(
+                                icon = Icons.Rounded.Share,
+                                contentDescription = stringResource(R.string.cd_share_app),
+                                size = 40.dp,
                                 shape = CircleShape,
-                                color = Color.White.copy(alpha = 0.16f),
-                                shadowElevation = 4.dp
-                            ) {
-                                IconButton(
-                                    onClick = { showShareDialog = true },
-                                    modifier = Modifier
-                                        .minimumInteractiveComponentSize()
-                                        .testTag("share_app_button")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Share,
-                                        contentDescription = stringResource(R.string.cd_share_app),
-                                        tint = Color(0xFFFFFAF0),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
+                                topColor = Color(0xFF288E5B),
+                                bottomColor = Color(0xFF145635),
+                                lipColor = Color(0xFF072818),
+                                onClick = { showShareDialog = true },
+                                testTagName = "share_app_button"
+                            )
 
                             FilledTonalButton(
                                 onClick = onJumpToToday,
                                 modifier = Modifier
                                     .minimumInteractiveComponentSize()
-                                    .shadow(6.dp, RoundedCornerShape(50))
+                                    .shadow(8.dp, RoundedCornerShape(50))
                                     .testTag("today_button")
                             ) {
                                 Icon(
@@ -414,9 +665,16 @@ private fun CalendarHeroHeader3D(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = if (language == DisplayLanguage.PAO_ONLY) "ဟန်ႏနီꩻ" else "Today",
-                                    style = MaterialTheme.typography.labelMedium
+                                Extruded3DText(
+                                    text = when (language) {
+                                        DisplayLanguage.PAO_ONLY -> "ဟန်ႏနီꩻ"
+                                        DisplayLanguage.MYANMAR_BILINGUAL -> "ယနေ့"
+                                        DisplayLanguage.THAI -> "วันนี้"
+                                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Today"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    depthDp = 0.9.dp,
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
@@ -432,53 +690,47 @@ private fun CalendarHeroHeader3D(
                         val sasana = PaOCalendarEngine.formatDigits(state.selectedLunarDate.sasanaYear, numerals)
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = Color.White.copy(alpha = 0.14f)
+                            color = Color.White.copy(alpha = 0.16f),
+                            shadowElevation = 3.dp
                         ) {
-                            Text(
-                                text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
-                                    "သာသနာနှစ် $sasana"
-                                } else {
-                                    "သာသနာႏနေင်ႏ $sasana"
+                            Extruded3DText(
+                                text = when (language) {
+                                    DisplayLanguage.MYANMAR_BILINGUAL -> "သာသနာနှစ် $sasana"
+                                    DisplayLanguage.THAI -> "พ.ศ. ${state.selectedLunarDate.sasanaYear}"
+                                    DisplayLanguage.ENGLISH -> "BE ${state.selectedLunarDate.sasanaYear}"
+                                    DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "သာသနာႏနေင်ႏ $sasana"
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 color = Color(0xFFFFF1D0),
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                extrudeColor = Color(0xFF0A140F),
+                                depthDp = 1.dp,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                             )
                         }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Surface(
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Glossy3DIconBadge(
+                                icon = Icons.Rounded.ChevronLeft,
+                                contentDescription = stringResource(R.string.cd_previous_month),
+                                size = 38.dp,
                                 shape = CircleShape,
-                                color = Color.White.copy(alpha = 0.16f),
-                                shadowElevation = 4.dp
-                            ) {
-                                IconButton(
-                                    onClick = onPreviousMonth,
-                                    modifier = Modifier.testTag("previous_month_button")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.ChevronLeft,
-                                        contentDescription = stringResource(R.string.cd_previous_month),
-                                        tint = Color.White
-                                    )
-                                }
-                            }
-                            Surface(
+                                topColor = Color(0xFFD6543A),
+                                bottomColor = Color(0xFF9E2F1A),
+                                lipColor = Color(0xFF561509),
+                                onClick = onPreviousMonth,
+                                testTagName = "previous_month_button"
+                            )
+                            Glossy3DIconBadge(
+                                icon = Icons.Rounded.ChevronRight,
+                                contentDescription = stringResource(R.string.cd_next_month),
+                                size = 38.dp,
                                 shape = CircleShape,
-                                color = Color.White.copy(alpha = 0.16f),
-                                shadowElevation = 4.dp
-                            ) {
-                                IconButton(
-                                    onClick = onNextMonth,
-                                    modifier = Modifier.testTag("next_month_button")
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.ChevronRight,
-                                        contentDescription = stringResource(R.string.cd_next_month),
-                                        tint = Color.White
-                                    )
-                                }
-                            }
+                                topColor = Color(0xFFD6543A),
+                                bottomColor = Color(0xFF9E2F1A),
+                                lipColor = Color(0xFF561509),
+                                onClick = onNextMonth,
+                                testTagName = "next_month_button"
+                            )
                         }
                     }
                 }
@@ -512,16 +764,21 @@ private fun CalendarMonthGridCard3D(
             Row(modifier = Modifier.fillMaxWidth()) {
                 for (dayIdx in 0..6) {
                     val isSunday = dayIdx == 0
-                    Text(
-                        text = PaOCalendarEngine.getWeekdayShort(dayIdx, language),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isSunday) SundayCrimson else MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
+                    Box(
                         modifier = Modifier
                             .weight(1f)
-                            .padding(vertical = 4.dp)
-                    )
+                            .padding(vertical = 4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Extruded3DText(
+                            text = PaOCalendarEngine.getWeekdayShort(dayIdx, language),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isSunday) SundayCrimson else MaterialTheme.colorScheme.onSurfaceVariant,
+                            depthDp = 0.9.dp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
 
@@ -572,19 +829,39 @@ private fun CalendarMonthGridCard3D(
             ) {
                 LegendDot3D(
                     color = FullMoonGold,
-                    label = if (language == DisplayLanguage.MYANMAR_BILINGUAL) "လပြည့်" else "လာဗွေ"
+                    label = when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "လပြည့်"
+                        DisplayLanguage.THAI -> "วันเพ็ญ"
+                        DisplayLanguage.ENGLISH -> "Full"
+                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "လာဗွေ"
+                    }
                 )
                 LegendDot3D(
                     color = NewMoonIndigo,
-                    label = if (language == DisplayLanguage.MYANMAR_BILINGUAL) "လကွယ်" else "လာမား"
+                    label = when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "လကွယ်"
+                        DisplayLanguage.THAI -> "วันดับ"
+                        DisplayLanguage.ENGLISH -> "New"
+                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "လာမား"
+                    }
                 )
                 LegendDot3D(
                     color = SabbathTeal,
-                    label = if (language == DisplayLanguage.MYANMAR_BILINGUAL) "ဥပုသ်" else "ဥပုသ်"
+                    label = when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "ဥပုသ်"
+                        DisplayLanguage.THAI -> "วันพระ"
+                        DisplayLanguage.ENGLISH -> "Sabbath"
+                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ဥပုသ်"
+                    }
                 )
                 LegendDot3D(
                     color = MaterialTheme.colorScheme.primary,
-                    label = if (language == DisplayLanguage.PAO_ONLY) "မွူးနီꩻထူꩻ" else "Holiday"
+                    label = when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "နေ့ထူး"
+                        DisplayLanguage.PAO_ONLY -> "မွူးနီꩻထူꩻ"
+                        DisplayLanguage.THAI -> "วันสำคัญ"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Holiday"
+                    }
                 )
             }
         }
@@ -710,11 +987,13 @@ private fun CalendarDayTile3D(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
+            Extruded3DText(
                 text = PaOCalendarEngine.formatDigits(cell.date.dayOfMonth, preferences.numeralStyle),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = if (cell.isToday || isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                color = primaryTextColor
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = if (cell.isToday || isSelected) FontWeight.ExtraBold else FontWeight.Bold,
+                color = primaryTextColor,
+                extrudeColor = if (isSelected) Color(0xFF5A160B) else Color.Black.copy(alpha = 0.16f * alpha),
+                depthDp = if (isSelected) 1.5.dp else 1.1.dp
             )
 
             Text(
@@ -728,38 +1007,30 @@ private fun CalendarDayTile3D(
             )
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.height(6.dp)
+                modifier = Modifier.height(7.dp)
             ) {
                 if (lunar.moonPhase == MoonPhase.FULL_MOON) {
-                    Box(
-                        modifier = Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(if (isSelected) MaterialTheme.colorScheme.onPrimary else FullMoonGold)
+                    MiniGem3D(
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else FullMoonGold,
+                        size = 6.dp
                     )
                 } else if (lunar.moonPhase == MoonPhase.NEW_MOON) {
-                    Box(
-                        modifier = Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(if (isSelected) MaterialTheme.colorScheme.onPrimary else NewMoonIndigo)
+                    MiniGem3D(
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else NewMoonIndigo,
+                        size = 6.dp
                     )
                 } else if (lunar.isSabbath) {
-                    Box(
-                        modifier = Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(if (isSelected) MaterialTheme.colorScheme.onPrimary else SabbathTeal)
+                    MiniGem3D(
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else SabbathTeal,
+                        size = 6.dp
                     )
                 }
                 if (hasAnyHoliday) {
-                    Box(
-                        modifier = Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary)
+                    MiniGem3D(
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+                        size = 6.dp
                     )
                 }
             }
@@ -770,18 +1041,208 @@ private fun CalendarDayTile3D(
 @Composable
 private fun LegendDot3D(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(9.dp)
-                .shadow(2.dp, CircleShape)
-                .clip(CircleShape)
-                .background(color)
-        )
+        MiniGem3D(color = color, size = 10.dp)
         Spacer(modifier = Modifier.width(5.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.SemiBold
         )
+    }
+}
+
+@Composable
+private fun SelectedDateNotesCard(
+    selectedDate: LocalDate,
+    notes: List<CalendarNote>,
+    language: DisplayLanguage,
+    onAddNote: (LocalDate, String, String) -> Unit,
+    onDeleteNote: (String) -> Unit
+) {
+    var showAddDialog by remember { mutableStateOf(false) }
+    var noteTitle by remember { mutableStateOf("") }
+    var noteBody by remember { mutableStateOf("") }
+
+    if (showAddDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = {
+                Text(
+                    when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "မှတ်စုထည့်ရန် ($selectedDate)"
+                        DisplayLanguage.PAO_ONLY -> "သော့ꩻမှတ်စု ($selectedDate)"
+                        DisplayLanguage.THAI -> "เพิ่มบันทึก ($selectedDate)"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Add Note ($selectedDate)"
+                    }
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = noteTitle,
+                        onValueChange = { noteTitle = it },
+                        label = {
+                            Text(
+                                when (language) {
+                                    DisplayLanguage.MYANMAR_BILINGUAL -> "ခေါင်းစဉ်"
+                                    DisplayLanguage.PAO_ONLY -> "ခေါင်ꩻစဲဉ်ႏ"
+                                    DisplayLanguage.THAI -> "หัวข้อ"
+                                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Title"
+                                }
+                            )
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = noteBody,
+                        onValueChange = { noteBody = it },
+                        label = {
+                            Text(
+                                when (language) {
+                                    DisplayLanguage.MYANMAR_BILINGUAL -> "အကြောင်းအရာ"
+                                    DisplayLanguage.PAO_ONLY -> "အကျောင်ꩻခရာႏ"
+                                    DisplayLanguage.THAI -> "รายละเอียด"
+                                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Details"
+                                }
+                            )
+                        },
+                        minLines = 2,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onAddNote(selectedDate, noteTitle, noteBody)
+                    noteTitle = ""
+                    noteBody = ""
+                    showAddDialog = false
+                }) {
+                    Text(
+                        when (language) {
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "သိမ်းမည်"
+                            DisplayLanguage.PAO_ONLY -> "သိမ်ꩻ"
+                            DisplayLanguage.THAI -> "บันทึก"
+                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Save"
+                        }
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddDialog = false }) {
+                    Text(
+                        when (language) {
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "မလုပ်တော့ပါ"
+                            DisplayLanguage.THAI -> "ยกเลิก"
+                            else -> "Cancel"
+                        }
+                    )
+                }
+            }
+        )
+    }
+
+    Sculpted3DCard(
+        modifier = Modifier.fillMaxWidth(),
+        depth = 4.dp,
+        elevation = 8.dp
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Glossy3DIconBadge(
+                        icon = Icons.Rounded.NoteAlt,
+                        contentDescription = null,
+                        size = 30.dp,
+                        shape = RoundedCornerShape(9.dp),
+                        topColor = Color(0xFF4772C8),
+                        bottomColor = Color(0xFF28478E),
+                        lipColor = Color(0xFF162958)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Extruded3DText(
+                        text = when (language) {
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "ကိုယ်ပိုင်မှတ်စုများ"
+                            DisplayLanguage.PAO_ONLY -> "နမ်းတုဲင်မှတ်စု"
+                            DisplayLanguage.THAI -> "บันทึกส่วนตัว"
+                            DisplayLanguage.ENGLISH -> "Personal Notes"
+                            DisplayLanguage.PAO_BILINGUAL -> "နမ်းတုဲင်မှတ်စု (Notes)"
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        depthDp = 0.9.dp
+                    )
+                }
+                OutlinedButton(
+                    onClick = { showAddDialog = true },
+                    modifier = Modifier.testTag("inline_add_note_button")
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        when (language) {
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "ထည့်မည်"
+                            DisplayLanguage.PAO_ONLY -> "သော့ꩻ"
+                            DisplayLanguage.THAI -> "เพิ่ม"
+                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Add Note"
+                        }
+                    )
+                }
+            }
+
+            if (notes.isEmpty()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "ဤနေ့အတွက် မှတ်စုမရှိသေးပါ။"
+                        DisplayLanguage.PAO_ONLY -> "မွူးနီꩻယိုတာႏ မှတ်စုအဲဉ်ထဝ်းဒွိုန်း။"
+                        DisplayLanguage.THAI -> "ยังไม่มีบันทึกสำหรับวันนี้"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "No notes saved for this date."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Spacer(modifier = Modifier.height(8.dp))
+                notes.forEach { note ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = note.title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            if (note.content.isNotBlank()) {
+                                Text(
+                                    text = note.content,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        IconButton(onClick = { onDeleteNote(note.id) }) {
+                            Icon(
+                                imageVector = Icons.Rounded.Delete,
+                                contentDescription = "Delete note",
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }

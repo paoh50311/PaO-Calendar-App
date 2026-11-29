@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -53,6 +54,8 @@ import com.example.model.MoonPhase
 import com.example.model.NumeralStyle
 import com.example.model.UserPreferences
 import com.example.ui.components.DayDetailPanel
+import com.example.ui.components.Extruded3DText
+import com.example.ui.components.Glossy3DIconBadge
 import com.example.ui.components.Sculpted3DCard
 import com.example.viewmodel.CalendarUiState
 import java.time.LocalDate
@@ -88,20 +91,25 @@ fun ConverterScreen(
                 elevation = 8.dp
             ) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Text(
-                        text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
-                            "နေ့ရက်ပြောင်းလဲရန်"
-                        } else {
-                            "ပြောင်ꩻမွူးနီꩻ (Date Converter)"
+                    Extruded3DText(
+                        text = when (language) {
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "နေ့ရက်ပြောင်းလဲရန်"
+                            DisplayLanguage.PAO_ONLY -> "ပြောင်ꩻမွူးနီꩻ"
+                            DisplayLanguage.THAI -> "แปลงวันที่"
+                            DisplayLanguage.ENGLISH -> "Date Converter"
+                            DisplayLanguage.PAO_BILINGUAL -> "ပြောင်ꩻမွူးနီꩻ (Date Converter)"
                         },
                         style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        depthDp = 1.3.dp,
+                        fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = if (language == DisplayLanguage.PAO_ONLY) {
-                            "ပြောင်ꩻလုဲင်ႏ ခရစ်မွူးနီꩻ တွမ်ႏ ပအိုဝ်ႏလာမွူးနီꩻ"
-                        } else {
-                            "Convert between Gregorian & Pa'O Lunar Dates"
+                        text = when (language) {
+                            DisplayLanguage.PAO_ONLY -> "ပြောင်ꩻလုဲင်ႏ ခရစ်မွူးနီꩻ တွမ်ႏ ပအိုဝ်ႏလာမွူးနီꩻ"
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "ခရစ်နှစ်နှင့် မြန်မာ/ပအိုဝ်း ရက်စွဲ အပြန်အလှန်ပြောင်းရန်"
+                            DisplayLanguage.THAI -> "แปลงระหว่างวันที่สากลกับจันทรคติปะโอ"
+                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Convert between Gregorian & Pa'O Lunar Dates"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -122,7 +130,14 @@ fun ConverterScreen(
                     shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                     modifier = Modifier.testTag("converter_mode_greg_to_pao")
                 ) {
-                    Text(if (language == DisplayLanguage.PAO_ONLY) "ခရစ် → ပအိုဝ်ႏ" else "Gregorian → Pa'O")
+                    Text(
+                        when (language) {
+                            DisplayLanguage.PAO_ONLY -> "ခရစ် → ပအိုဝ်ႏ"
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "အင်္ဂလိပ် → မြန်မာ"
+                            DisplayLanguage.THAI -> "สากล → ปะโอ"
+                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Gregorian → Pa'O"
+                        }
+                    )
                 }
                 SegmentedButton(
                     selected = modeIndex == 1,
@@ -130,11 +145,25 @@ fun ConverterScreen(
                     shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                     modifier = Modifier.testTag("converter_mode_pao_to_greg")
                 ) {
-                    Text(if (language == DisplayLanguage.PAO_ONLY) "ပအိုဝ်ႏ → ခရစ်" else "Pa'O → Gregorian")
+                    Text(
+                        when (language) {
+                            DisplayLanguage.PAO_ONLY -> "ပအိုဝ်ႏ → ခရစ်"
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာ → အင်္ဂလိပ်"
+                            DisplayLanguage.THAI -> "ปะโอ → สากล"
+                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O → Gregorian"
+                        }
+                    )
                 }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
+
+            val viewCalendarLabel = when (language) {
+                DisplayLanguage.PAO_ONLY -> "ထွားပြက္ခဒိန်ကို"
+                DisplayLanguage.MYANMAR_BILINGUAL -> "ပြက္ခဒိန်တွင် ကြည့်မည်"
+                DisplayLanguage.THAI -> "ดูในปฏิทิน"
+                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "View in Calendar"
+            }
 
             if (modeIndex == 0) {
                 GregorianToPaoPanel3D(
@@ -163,7 +192,7 @@ fun ConverterScreen(
                 ) {
                     Icon(Icons.Rounded.OpenInNew, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (language == DisplayLanguage.PAO_ONLY) "ထွားပြက္ခဒိန်ကို" else "View in Calendar")
+                    Text(viewCalendarLabel)
                 }
             } else {
                 PaoToGregorianPanel3D(
@@ -192,7 +221,7 @@ fun ConverterScreen(
                 ) {
                     Icon(Icons.Rounded.OpenInNew, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (language == DisplayLanguage.PAO_ONLY) "ထွားပြက္ခဒိန်ကို" else "View in Calendar")
+                    Text(viewCalendarLabel)
                 }
             }
 
@@ -220,7 +249,12 @@ private fun GregorianToPaoPanel3D(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = if (language == DisplayLanguage.PAO_ONLY) "ခရစ်မွူးနီꩻ" else "Gregorian Date",
+                    text = when (language) {
+                        DisplayLanguage.PAO_ONLY -> "ခရစ်မွူးနီꩻ"
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "အင်္ဂလိပ်ရက်စွဲ"
+                        DisplayLanguage.THAI -> "วันที่สากล (ค.ศ.)"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Gregorian Date"
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -230,14 +264,26 @@ private fun GregorianToPaoPanel3D(
                 ) {
                     Icon(Icons.Rounded.CalendarToday, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(if (language == DisplayLanguage.PAO_ONLY) "ဟန်ႏနီꩻ" else "Today")
+                    Text(
+                        when (language) {
+                            DisplayLanguage.PAO_ONLY -> "ဟန်ႏနီꩻ"
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "ယနေ့"
+                            DisplayLanguage.THAI -> "วันนี้"
+                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Today"
+                        }
+                    )
                 }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
             StepperRow3D(
-                label = if (language == DisplayLanguage.PAO_ONLY) "နေင်ႏ (Year)" else "Year",
+                label = when (language) {
+                    DisplayLanguage.PAO_ONLY -> "နေင်ႏ (Year)"
+                    DisplayLanguage.MYANMAR_BILINGUAL -> "ခုနှစ်"
+                    DisplayLanguage.THAI -> "ปี (ค.ศ.)"
+                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Year"
+                },
                 valueText = PaOCalendarEngine.formatDigits(date.year, numerals),
                 onDecrement = {
                     val y = (date.year - 1).coerceAtLeast(1900)
@@ -252,16 +298,27 @@ private fun GregorianToPaoPanel3D(
                 tagPrefix = "greg_year"
             )
 
+            val monthLocale = if (language == DisplayLanguage.THAI) Locale("th", "TH") else Locale.ENGLISH
             StepperRow3D(
-                label = if (language == DisplayLanguage.PAO_ONLY) "လာ (Month)" else "Month",
-                valueText = date.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH),
+                label = when (language) {
+                    DisplayLanguage.PAO_ONLY -> "လာ (Month)"
+                    DisplayLanguage.MYANMAR_BILINGUAL -> "လ"
+                    DisplayLanguage.THAI -> "เดือน"
+                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Month"
+                },
+                valueText = date.month.getDisplayName(TextStyle.FULL, monthLocale),
                 onDecrement = { onDateChange(date.minusMonths(1)) },
                 onIncrement = { onDateChange(date.plusMonths(1)) },
                 tagPrefix = "greg_month"
             )
 
             StepperRow3D(
-                label = if (language == DisplayLanguage.PAO_ONLY) "မွူးနီꩻ (Day)" else "Day",
+                label = when (language) {
+                    DisplayLanguage.PAO_ONLY -> "မွူးနီꩻ (Day)"
+                    DisplayLanguage.MYANMAR_BILINGUAL -> "ရက်"
+                    DisplayLanguage.THAI -> "วัน"
+                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Day"
+                },
                 valueText = PaOCalendarEngine.formatDigits(date.dayOfMonth, numerals),
                 onDecrement = { onDateChange(date.minusDays(1)) },
                 onIncrement = { onDateChange(date.plusDays(1)) },
@@ -296,10 +353,11 @@ private fun PaoToGregorianPanel3D(
                 Icon(Icons.Rounded.SwapHoriz, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
-                        "မြန်မာသက္ကရာဇ် ရွေးချယ်ရန်"
-                    } else {
-                        "ပအိုဝ်ႏ / ကောဇာႏနေင်ႏ"
+                    text = when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာသက္ကရာဇ် ရွေးချယ်ရန်"
+                        DisplayLanguage.THAI -> "เลือกวันที่จันทรคติ (จ.ศ.)"
+                        DisplayLanguage.ENGLISH -> "Select Pa'O Lunar Era"
+                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ပအိုဝ်ႏ / ကောဇာႏနေင်ႏ"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary
@@ -309,7 +367,12 @@ private fun PaoToGregorianPanel3D(
             Spacer(modifier = Modifier.height(8.dp))
 
             StepperRow3D(
-                label = if (language == DisplayLanguage.PAO_ONLY) "ကောဇာႏနေင်ႏ" else "Era Year",
+                label = when (language) {
+                    DisplayLanguage.PAO_ONLY -> "ကောဇာႏနေင်ႏ"
+                    DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာနှစ်"
+                    DisplayLanguage.THAI -> "ปี จ.ศ."
+                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Era Year"
+                },
                 valueText = PaOCalendarEngine.formatDigits(selectedYear, numerals),
                 onDecrement = { onUpdateLunar(selectedYear - 1, selectedMonth, isSecondWaso, selectedPhase, selectedDay) },
                 onIncrement = { onUpdateLunar(selectedYear + 1, selectedMonth, isSecondWaso, selectedPhase, selectedDay) },
@@ -319,7 +382,12 @@ private fun PaoToGregorianPanel3D(
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
 
             Text(
-                text = if (language == DisplayLanguage.PAO_ONLY) "လွိုက်ပအိုဝ်ႏလာ" else "Pa'O Month",
+                text = when (language) {
+                    DisplayLanguage.PAO_ONLY -> "လွိုက်ပအိုဝ်ႏလာ"
+                    DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာလ ရွေးချယ်ရန်"
+                    DisplayLanguage.THAI -> "เดือนจันทรคติ"
+                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O Month"
+                },
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -330,7 +398,12 @@ private fun PaoToGregorianPanel3D(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 months.forEach { m ->
-                    val label = if (language == DisplayLanguage.MYANMAR_BILINGUAL) m.nameMm else m.namePao
+                    val label = when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> m.nameMm
+                        DisplayLanguage.THAI -> m.nameTh
+                        DisplayLanguage.ENGLISH -> m.nameEn
+                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> m.namePao
+                    }
                     FilterChip(
                         selected = selectedMonth == m.monthIndex,
                         onClick = { onUpdateLunar(selectedYear, m.monthIndex, isSecondWaso, selectedPhase, selectedDay) },
@@ -347,7 +420,12 @@ private fun PaoToGregorianPanel3D(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) "ဒုတိယဝါဆိုလ" else "ဒုဝါႏဆိုႏလာ (2nd Waso)",
+                        text = when (language) {
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "ဒုတိယဝါဆိုလ"
+                            DisplayLanguage.THAI -> "เดือน ๘ หลัง (อธิกมาส)"
+                            DisplayLanguage.ENGLISH -> "2nd Waso (Intercalary)"
+                            DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ဒုဝါႏဆိုႏလာ (2nd Waso)"
+                        },
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Switch(
@@ -360,7 +438,12 @@ private fun PaoToGregorianPanel3D(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = if (language == DisplayLanguage.PAO_ONLY) "လာအခေႏအနေႏ" else "Moon Phase",
+                text = when (language) {
+                    DisplayLanguage.PAO_ONLY -> "လာအခေႏအနေႏ"
+                    DisplayLanguage.MYANMAR_BILINGUAL -> "လဆန်း/လဆုတ်"
+                    DisplayLanguage.THAI -> "ข้างขึ้น / ข้างแรม"
+                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Moon Phase"
+                },
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -382,7 +465,12 @@ private fun PaoToGregorianPanel3D(
             if (selectedPhase == MoonPhase.WAXING || selectedPhase == MoonPhase.WANING) {
                 Spacer(modifier = Modifier.height(8.dp))
                 StepperRow3D(
-                    label = if (language == DisplayLanguage.PAO_ONLY) "မွူးနီꩻ (၁–၁၄)" else "Fortnight Day (1–14)",
+                    label = when (language) {
+                        DisplayLanguage.PAO_ONLY -> "မွူးနီꩻ (၁–၁၄)"
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "ရက် (၁–၁၄)"
+                        DisplayLanguage.THAI -> "ค่ำ (1–14)"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Fortnight Day (1–14)"
+                    },
                     valueText = PaOCalendarEngine.formatDigits(selectedDay, numerals),
                     onDecrement = {
                         val nextD = if (selectedDay <= 1) 14 else selectedDay - 1
@@ -420,37 +508,36 @@ private fun StepperRow3D(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(
+            Glossy3DIconBadge(
+                icon = Icons.Rounded.Remove,
+                contentDescription = "Decrease $label",
+                size = 36.dp,
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shadowElevation = 3.dp
-            ) {
-                IconButton(
-                    onClick = onDecrement,
-                    modifier = Modifier.testTag("${tagPrefix}_dec")
-                ) {
-                    Icon(Icons.Rounded.Remove, contentDescription = "Decrease $label")
-                }
-            }
-            Text(
+                topColor = Color(0xFF3E64B5),
+                bottomColor = Color(0xFF233E7D),
+                lipColor = Color(0xFF12234D),
+                onClick = onDecrement,
+                testTagName = "${tagPrefix}_dec"
+            )
+            Extruded3DText(
                 text = valueText,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.primary,
+                depthDp = 1.1.dp,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
-            Surface(
+            Glossy3DIconBadge(
+                icon = Icons.Rounded.Add,
+                contentDescription = "Increase $label",
+                size = 36.dp,
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shadowElevation = 3.dp
-            ) {
-                IconButton(
-                    onClick = onIncrement,
-                    modifier = Modifier.testTag("${tagPrefix}_inc")
-                ) {
-                    Icon(Icons.Rounded.Add, contentDescription = "Increase $label")
-                }
-            }
+                topColor = Color(0xFF1F7A4D),
+                bottomColor = Color(0xFF0E492C),
+                lipColor = Color(0xFF072B1A),
+                onClick = onIncrement,
+                testTagName = "${tagPrefix}_inc"
+            )
         }
     }
 }

@@ -1,8 +1,10 @@
 package com.example
 
 import com.example.calendar.PaOCalendarEngine
+import com.example.model.DisplayLanguage
 import com.example.model.HolidayCategory
 import com.example.model.MoonPhase
+import com.example.model.NumeralStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -83,5 +85,35 @@ class PaOCalendarEngineTest {
         )
         val gregorian = PaOCalendarEngine.jdnToLocalDate(jdn)
         assertEquals(LocalDate.of(2026, 3, 2), gregorian)
+    }
+
+    @Test
+    fun `verify Thai localization month weekday dragon and lunar date`() {
+        val lunar = PaOCalendarEngine.localDateToPaOLunarDate(LocalDate.of(2026, 11, 27))
+        assertEquals("เดือน ๑๒", PaOCalendarEngine.getMonthName(8, 0, 2, DisplayLanguage.THAI))
+        assertEquals("วันอาทิตย์", PaOCalendarEngine.getWeekdayName(1, DisplayLanguage.THAI))
+        assertEquals("ตะวันออก", PaOCalendarEngine.getDragonDirectionLabel(2, DisplayLanguage.THAI).first)
+        val formatted = PaOCalendarEngine.formatFullLunarDate(lunar, DisplayLanguage.THAI, NumeralStyle.PAO_MYANMAR)
+        assertTrue(formatted.contains("จ.ศ."))
+        assertTrue(formatted.contains("เดือน ๑๒"))
+        assertTrue(formatted.contains("แรม 3 ค่ำ"))
+    }
+
+    @Test
+    fun `verify English localization month weekday dragon and lunar date`() {
+        val lunar = PaOCalendarEngine.localDateToPaOLunarDate(LocalDate.of(2026, 3, 2))
+        assertEquals("Tabaung", PaOCalendarEngine.getMonthName(12, 0, 0, DisplayLanguage.ENGLISH))
+        assertEquals("Sunday", PaOCalendarEngine.getWeekdayName(1, DisplayLanguage.ENGLISH))
+        assertEquals("East", PaOCalendarEngine.getDragonDirectionLabel(2, DisplayLanguage.ENGLISH).first)
+        val formatted = PaOCalendarEngine.formatFullLunarDate(lunar, DisplayLanguage.ENGLISH, NumeralStyle.WESTERN)
+        assertEquals("ME 1387 • Tabaung Full Moon", formatted)
+    }
+
+    @Test
+    fun `verify Myanmar and PaO localization month names and weekdays`() {
+        assertEquals("တန်ဆောင်မုန်း", PaOCalendarEngine.getMonthName(8, 0, 2, DisplayLanguage.MYANMAR_BILINGUAL))
+        assertEquals("တထိန်ႏ", PaOCalendarEngine.getMonthName(8, 0, 2, DisplayLanguage.PAO_ONLY))
+        assertEquals("တနင်္ဂနွေနေ့", PaOCalendarEngine.getWeekdayName(1, DisplayLanguage.MYANMAR_BILINGUAL))
+        assertEquals("တနင်္ဂနွေႏ", PaOCalendarEngine.getWeekdayName(1, DisplayLanguage.PAO_ONLY))
     }
 }

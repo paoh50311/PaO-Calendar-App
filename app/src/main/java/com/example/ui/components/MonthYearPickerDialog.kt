@@ -53,10 +53,11 @@ fun MonthYearPickerDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (language == DisplayLanguage.PAO_ONLY) {
-                    "လွိုက်ရွေꩻ နေင်ႏတွမ်ႏလာ"
-                } else {
-                    "Select Year & Month"
+                text = when (language) {
+                    DisplayLanguage.PAO_ONLY -> "လွိုက်ရွေꩻ နေင်ႏတွမ်ႏလာ"
+                    DisplayLanguage.MYANMAR_BILINGUAL -> "နှစ်နှင့် လ ရွေးချယ်ရန်"
+                    DisplayLanguage.THAI -> "เลือกปีและเดือน"
+                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Select Year & Month"
                 },
                 style = MaterialTheme.typography.titleLarge
             )
@@ -99,7 +100,8 @@ fun MonthYearPickerDialog(
                 ) {
                     items(months) { month ->
                         val isSelected = selectedYear == initialMonth.year && month == initialMonth.month
-                        val label = month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+                        val labelLocale = if (language == DisplayLanguage.THAI) Locale("th", "TH") else Locale.ENGLISH
+                        val label = month.getDisplayName(TextStyle.SHORT, labelLocale)
                         if (isSelected) {
                             FilledTonalButton(
                                 onClick = {
@@ -127,7 +129,14 @@ fun MonthYearPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(if (language == DisplayLanguage.PAO_ONLY) "ပေ့ꩻ" else "Close")
+                Text(
+                    when (language) {
+                        DisplayLanguage.PAO_ONLY -> "ပေ့ꩻ"
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "ပိတ်မည်"
+                        DisplayLanguage.THAI -> "ปิด"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Close"
+                    }
+                )
             }
         }
     )

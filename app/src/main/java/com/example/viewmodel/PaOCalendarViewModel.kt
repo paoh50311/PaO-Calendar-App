@@ -1,19 +1,26 @@
 package com.example.viewmodel
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.calendar.MiniMonthSummary
+import com.example.calendar.PaOAstrologyEngine
 import com.example.calendar.PaOCalendarEngine
 import com.example.data.PreferencesRepository
 import com.example.model.CalendarDayCell
+import com.example.model.CalendarNote
 import com.example.model.DisplayLanguage
 import com.example.model.HolidayCategory
 import com.example.model.MoonPhase
 import com.example.model.NumeralStyle
 import com.example.model.PaOLunarDate
+import com.example.model.ThemeBackgroundPreset
 import com.example.model.ThemePreference
 import com.example.model.UserPreferences
 import com.example.model.YearHolidayEntry
+import com.example.notifications.ReminderScheduler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,14 +28,28 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.UUID
 
 enum class AppTab {
     CALENDAR,
+    YEARLY,
+    ALMANAC,
+    SETTINGS
+}
+
+enum class SecondaryDestination {
+    NONE,
+    NOTES,
     FESTIVALS,
     CONVERTER,
-    SETTINGS
+    THEMES,
+    AGE_CALCULATOR,
+    AUSPICIOUS_TIMES,
+    THET_YAUK,
+    ABOUT
 }
 
 enum class FestivalFilter {
@@ -39,10 +60,17 @@ enum class FestivalFilter {
 
 data class CalendarUiState(
     val currentTab: AppTab = AppTab.CALENDAR,
+    val secondaryDestination: SecondaryDestination = SecondaryDestination.NONE,
+    val almanacSubTab: Int = 0, // 0 = 12 Months Sun/Nagahle, 1 = Yatyaza/Pyathada, 2 = Calculators
     val displayedMonth: YearMonth = YearMonth.now(),
     val selectedDate: LocalDate = LocalDate.now(),
     val monthGrid: List<CalendarDayCell> = PaOCalendarEngine.getMonthGrid(YearMonth.now()),
     val selectedLunarDate: PaOLunarDate = PaOCalendarEngine.localDateToPaOLunarDate(LocalDate.now()),
+    val yearlyYear: Int = LocalDate.now().year,
+    val yearlyMiniMonths: List<MiniMonthSummary> = PaOAstrologyEngine.getYearlyMiniMonths(
+        LocalDate.now().year,
+        DisplayLanguage.PAO_BILINGUAL
+    ),
     val festivalYear: Int = LocalDate.now().year,
     val festivalFilter: FestivalFilter = FestivalFilter.ALL,
     val yearHolidays: List<YearHolidayEntry> = PaOCalendarEngine.getYearHolidays(LocalDate.now().year),
@@ -69,11 +97,34 @@ class PaOCalendarViewModel(application: Application) : AndroidViewModel(applicat
         initialValue = UserPreferences()
     )
 
+    val notes: StateFlow<List<CalendarNote>> = prefsRepo.notesFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
+
     private val _uiState = MutableStateFlow(CalendarUiState())
     val uiState: StateFlow<CalendarUiState> = _uiState.asStateFlow()
 
     fun selectTab(tab: AppTab) {
-        _uiState.update { it.copy(currentTab = tab) }
+        _uiState.update {
+            it.copy(
+                currentTab = tab,
+                secondaryDestination = SecondaryDestination.NONE
+            )
+        }
+    }
+
+    fun openSecondary(destination: SecondaryDestination) {
+        _uiState.update { it.copy(secondaryDestination = destination) }
+    }
+
+    fun closeSecondary() {
+        _uiState.update { it.copy(secondaryDestination = SecondaryDestination.NONE) }
+    }
+
+    fun selectAlmanacSubTab(index: Int) {
+        _uiState.update { it.copy(almanacSubTab = index.coerceIn(0, 2)) }
     }
 
     fun selectDate(date: LocalDate) {
@@ -95,7 +146,22 @@ class PaOCalendarViewModel(application: Application) : AndroidViewModel(applicat
 
     fun jumpToDateInCalendar(date: LocalDate) {
         selectDate(date)
-        _uiState.update { it.copy(currentTab = AppTab.CALENDAR) }
+        _uiState.update {
+            it.copy(
+                currentTab = AppTab.CALENDAR,
+                secondaryDestination = SecondaryDestination.NONE
+            )
+        }
+    }
+
+    fun jumpToMonthInCalendar(yearMonth: YearMonth) {
+        setDisplayedMonth(yearMonth)
+        _uiState.update {
+            it.copy(
+                currentTab = AppTab.CALENDAR,
+                secondaryDestination = SecondaryDestination.NONE
+            )
+        }
     }
 
     fun previousMonth() {
@@ -126,8 +192,18 @@ class PaOCalendarViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun jumpToToday() {
-        val today = LocalDate.now()
-        selectDate(today)
+        selectDate(LocalDate.now())
+    }
+
+    fun setYearlyYear(year: Int) {
+        val safeYear = year.coerceIn(1900, 2100)
+        val lang = preferences.value.language
+        _uiState.update {
+            it.copy(
+                yearlyYear = safeYear,
+                yearlyMiniMonths = PaOAstrologyEngine.getYearlyMiniMonths(safeYear, lang)
+            )
+        }
     }
 
     fun setFestivalYear(year: Int) {
@@ -191,7 +267,14 @@ class PaOCalendarViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun setLanguage(language: DisplayLanguage) {
-        viewModelScope.launch { prefsRepo.setLanguage(language) }
+        viewModelScope.launch {
+            prefsRepo.setLanguage(language)
+            _uiState.update { state ->
+                state.copy(
+                    yearlyMiniMonths = PaOAstrologyEngine.getYearlyMiniMonths(state.yearlyYear, language)
+                )
+            }
+        }
     }
 
     fun setNumeralStyle(style: NumeralStyle) {
@@ -204,6 +287,81 @@ class PaOCalendarViewModel(application: Application) : AndroidViewModel(applicat
 
     fun setThemePreference(theme: ThemePreference) {
         viewModelScope.launch { prefsRepo.setThemePreference(theme) }
+    }
+
+    fun setFontScale(scale: Float) {
+        viewModelScope.launch { prefsRepo.setFontScale(scale) }
+    }
+
+    fun setThemeBackground(preset: ThemeBackgroundPreset) {
+        viewModelScope.launch { prefsRepo.setThemeBackground(preset) }
+    }
+
+    fun saveCustomBackgroundUri(uri: Uri) {
+        val appContext = getApplication<Application>().applicationContext
+        viewModelScope.launch(Dispatchers.IO) {
+            val savedPath = runCatching {
+                val outFile = File(appContext.filesDir, "custom_theme_bg.jpg")
+                appContext.contentResolver.openInputStream(uri)?.use { input ->
+                    outFile.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                outFile.absolutePath
+            }.getOrNull()
+            if (!savedPath.isNullOrBlank()) {
+                prefsRepo.setThemeBackground(ThemeBackgroundPreset.CUSTOM_PHOTO, savedPath)
+            }
+        }
+    }
+
+    fun setSabbathReminder(enabled: Boolean) {
+        val appContext = getApplication<Application>().applicationContext
+        viewModelScope.launch {
+            prefsRepo.setSabbathReminder(enabled)
+            val current = preferences.value
+            ReminderScheduler.syncSchedule(appContext, enabled, current.holidayReminderEnabled)
+            if (enabled) {
+                ReminderScheduler.checkAndNotify(
+                    appContext,
+                    sabbathEnabled = true,
+                    holidayEnabled = current.holidayReminderEnabled,
+                    language = current.language
+                )
+            }
+        }
+    }
+
+    fun setHolidayReminder(enabled: Boolean) {
+        val appContext = getApplication<Application>().applicationContext
+        viewModelScope.launch {
+            prefsRepo.setHolidayReminder(enabled)
+            val current = preferences.value
+            ReminderScheduler.syncSchedule(appContext, current.sabbathReminderEnabled, enabled)
+            if (enabled) {
+                ReminderScheduler.checkAndNotify(
+                    appContext,
+                    sabbathEnabled = current.sabbathReminderEnabled,
+                    holidayEnabled = true,
+                    language = current.language
+                )
+            }
+        }
+    }
+
+    fun addNote(date: LocalDate, title: String, content: String) {
+        if (title.isBlank() && content.isBlank()) return
+        val note = CalendarNote(
+            id = UUID.randomUUID().toString(),
+            dateIso = date.toString(),
+            title = title.trim().ifBlank { "မှတ်စု" },
+            content = content.trim()
+        )
+        viewModelScope.launch { prefsRepo.addNote(note) }
+    }
+
+    fun deleteNote(noteId: String) {
+        viewModelScope.launch { prefsRepo.deleteNote(noteId) }
     }
 
     fun filteredFestivalEntries(state: CalendarUiState): List<YearHolidayEntry> {

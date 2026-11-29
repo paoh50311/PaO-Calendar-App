@@ -9,10 +9,16 @@ enum class MoonPhase(val code: Int) {
     NEW_MOON(3)
 }
 
-enum class DisplayLanguage(val labelPao: String, val labelEn: String) {
-    PAO_BILINGUAL("ပအိုဝ်ႏ + English", "Pa'O + English"),
-    PAO_ONLY("ပအိုဝ်ႏလွုမ်ꩻ", "Pa'O Only"),
-    MYANMAR_BILINGUAL("မြန်မာ + English", "Myanmar + English")
+enum class DisplayLanguage(
+    val shortLabel: String,
+    val labelPao: String,
+    val labelEn: String
+) {
+    MYANMAR_BILINGUAL("မြန်မာ", "မြန်မာဘာသာ", "Myanmar"),
+    PAO_ONLY("ပအိုဝ်ႏ", "ပအိုဝ်ႏဘာႏသာႏ", "Pa'O"),
+    THAI("ไทย", "ภาษาไทย (ထိုင်း)", "Thai"),
+    ENGLISH("EN", "English", "English"),
+    PAO_BILINGUAL("ပအိုဝ်ႏ+EN", "ပအိုဝ်ႏ + English", "Pa'O + English")
 }
 
 enum class NumeralStyle(val labelPao: String, val labelEn: String) {
@@ -24,6 +30,20 @@ enum class ThemePreference(val labelPao: String, val labelEn: String) {
     SYSTEM("စနစ်အတွိုင်ꩻ", "System Default"),
     LIGHT("အလင်း", "Light Mode"),
     DARK("အခေ့ꩻ", "Dark Mode")
+}
+
+enum class ThemeBackgroundPreset(
+    val labelPao: String,
+    val labelMm: String,
+    val labelEn: String,
+    val labelTh: String = labelEn
+) {
+    DEFAULT("မူလအရောင်ႏ", "မူလအရောင်", "Classic Parchment", "สีดั้งเดิม"),
+    EMERALD_PEAK("ကောင်ရွေꩻချို", "တောင်တန်းစိမ်း", "Shan Emerald", "เขียวมรกต"),
+    NIGHT_INDIGO("မွူးဟာခေ့ꩻ", "ညဉ့်နက်ပြာ", "Midnight Indigo", "ฟ้าครามยามค่ำ"),
+    ROYAL_GOLD("ခံꩻရောင်ႏတင်ႏ", "ရွှေဝါရောင်", "Heritage Gold", "ทองอร่าม"),
+    SUNRISE_CRIMSON("မွူးထန်ႏတနျာႏ", "နံနက်ခင်းနီ", "Dawn Crimson", "แดงรุ่งอรุณ"),
+    CUSTOM_PHOTO("ဖုန်းကိုပုံႏ", "ဖုန်းထဲမှပုံ", "Phone Photo", "รูปจากเครื่อง")
 }
 
 enum class HolidayCategory {
@@ -38,8 +58,34 @@ data class PaOHoliday(
     val titleEn: String,
     val descriptionPao: String,
     val descriptionEn: String,
-    val category: HolidayCategory
-)
+    val category: HolidayCategory,
+    val titleTh: String = titleEn,
+    val descriptionTh: String = descriptionEn
+) {
+    fun localizedTitle(language: DisplayLanguage): String = when (language) {
+        DisplayLanguage.PAO_ONLY -> titlePao
+        DisplayLanguage.PAO_BILINGUAL -> "$titlePao ($titleEn)"
+        DisplayLanguage.MYANMAR_BILINGUAL -> "$titleMm ($titleEn)"
+        DisplayLanguage.THAI -> titleTh.ifBlank { titleEn }
+        DisplayLanguage.ENGLISH -> titleEn
+    }
+
+    fun localizedTitleShort(language: DisplayLanguage): String = when (language) {
+        DisplayLanguage.PAO_ONLY -> titlePao
+        DisplayLanguage.PAO_BILINGUAL -> "$titlePao • $titleEn"
+        DisplayLanguage.MYANMAR_BILINGUAL -> titleMm
+        DisplayLanguage.THAI -> titleTh.ifBlank { titleEn }
+        DisplayLanguage.ENGLISH -> titleEn
+    }
+
+    fun localizedDescription(language: DisplayLanguage): String = when (language) {
+        DisplayLanguage.PAO_ONLY -> descriptionPao
+        DisplayLanguage.PAO_BILINGUAL -> "$descriptionPao\n$descriptionEn"
+        DisplayLanguage.MYANMAR_BILINGUAL -> descriptionEn
+        DisplayLanguage.THAI -> descriptionTh.ifBlank { descriptionEn }
+        DisplayLanguage.ENGLISH -> descriptionEn
+    }
+}
 
 data class PaOMonthInfo(
     val monthIndex: Int,
@@ -48,7 +94,9 @@ data class PaOMonthInfo(
     val nameEn: String,
     val gregorianApprox: String,
     val significancePao: String,
-    val significanceEn: String
+    val significanceEn: String,
+    val nameTh: String = nameEn,
+    val significanceTh: String = significanceEn
 )
 
 data class PaOLunarDate(
@@ -87,9 +135,21 @@ data class YearHolidayEntry(
     val holidays: List<PaOHoliday>
 )
 
+data class CalendarNote(
+    val id: String,
+    val dateIso: String,
+    val title: String,
+    val content: String
+)
+
 data class UserPreferences(
     val language: DisplayLanguage = DisplayLanguage.PAO_BILINGUAL,
     val numeralStyle: NumeralStyle = NumeralStyle.PAO_MYANMAR,
     val showAlmanacDetails: Boolean = true,
-    val themePreference: ThemePreference = ThemePreference.SYSTEM
+    val themePreference: ThemePreference = ThemePreference.SYSTEM,
+    val fontScale: Float = 1.0f,
+    val themeBackground: ThemeBackgroundPreset = ThemeBackgroundPreset.DEFAULT,
+    val customBackgroundPath: String = "",
+    val sabbathReminderEnabled: Boolean = false,
+    val holidayReminderEnabled: Boolean = false
 )
