@@ -7,4 +7,8 @@
     <string name="cd_jump_today">Jump to today</string>
     <string name="cd_select_month_year">Select month and year</string>
     <string name="cd_dragon_direction">Dragon head direction</string>
+    <string name="cd_share_app">Share Pa\'O Calendar</string>
+    <string name="cd_contact_developer">Contact developer via Gmail</string>
+    <string name="share_chooser_title">Share Pa\'O Calendar</string>
+    <string name="share_unavailable">No sharing app available</string>
 </resources>

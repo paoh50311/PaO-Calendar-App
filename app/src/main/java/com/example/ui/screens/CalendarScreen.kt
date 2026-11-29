@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,6 +58,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -81,6 +83,7 @@ import com.example.ui.theme.FullMoonGold
 import com.example.ui.theme.NewMoonIndigo
 import com.example.ui.theme.SabbathTeal
 import com.example.ui.theme.SundayCrimson
+import com.example.util.AppShareUtils
 import com.example.viewmodel.CalendarUiState
 import java.time.LocalDate
 import java.time.YearMonth
@@ -195,6 +198,7 @@ private fun CalendarHeroHeader3D(
     onOpenPicker: () -> Unit,
     onJumpToToday: () -> Unit
 ) {
+    val context = LocalContext.current
     val language = preferences.language
     val numerals = preferences.numeralStyle
     val firstDayCell = state.monthGrid.firstOrNull { it.isCurrentMonth }?.lunarDate
@@ -303,23 +307,48 @@ private fun CalendarHeroHeader3D(
                             }
                         }
 
-                        FilledTonalButton(
-                            onClick = onJumpToToday,
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .shadow(6.dp, RoundedCornerShape(50))
-                                .testTag("today_button")
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.CalendarToday,
-                                contentDescription = stringResource(R.string.cd_jump_today),
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = if (language == DisplayLanguage.PAO_ONLY) "ဟန်ႏနီꩻ" else "Today",
-                                style = MaterialTheme.typography.labelMedium
-                            )
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.White.copy(alpha = 0.16f),
+                                shadowElevation = 4.dp
+                            ) {
+                                IconButton(
+                                    onClick = { AppShareUtils.shareApp(context) },
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .testTag("share_app_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Share,
+                                        contentDescription = stringResource(R.string.cd_share_app),
+                                        tint = Color(0xFFFFFAF0),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+
+                            FilledTonalButton(
+                                onClick = onJumpToToday,
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .shadow(6.dp, RoundedCornerShape(50))
+                                    .testTag("today_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CalendarToday,
+                                    contentDescription = stringResource(R.string.cd_jump_today),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = if (language == DisplayLanguage.PAO_ONLY) "ဟန်ႏနီꩻ" else "Today",
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
                         }
                     }
 

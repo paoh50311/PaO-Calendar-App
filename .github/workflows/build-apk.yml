@@ -42,6 +42,23 @@ jobs:
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
 
+      - name: Sign APK with v1, v2, and v3 signatures
+        run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS_VER=$(ls "$SDK_DIR/build-tools" | sort -V | tail -n 1)
+          APKSIGNER="$SDK_DIR/build-tools/$BUILD_TOOLS_VER/apksigner"
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          "$APKSIGNER" sign \
+            --ks debug.keystore \
+            --ks-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --key-pass pass:android \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            "$APK_PATH"
+          "$APKSIGNER" verify --min-sdk-version 21 "$APK_PATH"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -57,5 +74,6 @@ jobs:
           TAG="apk-${{ github.run_number }}"
           cp app/build/outputs/apk/debug/app-debug.apk PaO-Calendar.apk
           gh release create "$TAG" PaO-Calendar.apk \
+            --latest \
             --title "Pa'O Calendar APK (Build #${{ github.run_number }})" \
-            --notes "Direct APK download for Pa'O Calendar."
+            --notes "Direct APK download for Pa'O Calendar (v1+v2+v3 signed)."

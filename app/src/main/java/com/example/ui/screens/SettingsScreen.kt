@@ -16,28 +16,37 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.model.DisplayLanguage
 import com.example.model.NumeralStyle
 import com.example.model.ThemePreference
 import com.example.model.UserPreferences
 import com.example.ui.components.Sculpted3DCard
+import com.example.util.AppShareUtils
 
 @Composable
 fun SettingsScreen(
@@ -48,6 +57,7 @@ fun SettingsScreen(
     onSelectTheme: (ThemePreference) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val language = preferences.language
 
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -215,6 +225,53 @@ fun SettingsScreen(
                 }
             }
 
+            SettingsSectionCard3D(
+                icon = Icons.Rounded.Share,
+                title = when (language) {
+                    DisplayLanguage.PAO_ONLY -> "မျှဝေတွမ်ႏ ဆက်သွယ်ႏရန်ႏ"
+                    DisplayLanguage.MYANMAR_BILINGUAL -> "မျှဝေရန်နှင့် ဆက်သွယ်ရန်"
+                    DisplayLanguage.PAO_BILINGUAL -> "Share & Developer Contact"
+                }
+            ) {
+                Button(
+                    onClick = { AppShareUtils.shareApp(context) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("settings_share_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Share,
+                        contentDescription = stringResource(R.string.cd_share_app)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = when (language) {
+                            DisplayLanguage.PAO_ONLY -> "မျှဝေပအိုဝ်ႏပြက္ခဒိန် (Share App)"
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "Pa'O Calendar ကို သူငယ်ချင်းများထံ မျှဝေမည်"
+                            DisplayLanguage.PAO_BILINGUAL -> "Share Pa'O Calendar App"
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedButton(
+                    onClick = { AppShareUtils.contactDeveloper(context) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("settings_contact_email_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Email,
+                        contentDescription = stringResource(R.string.cd_contact_developer)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = AppShareUtils.DEVELOPER_EMAIL)
+                }
+            }
+
             Sculpted3DCard(
                 modifier = Modifier.fillMaxWidth(),
                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
@@ -242,6 +299,18 @@ fun SettingsScreen(
                             text = "Calculates Pa'O lunisolar dates, Watat intercalary years, Uposatha days, and Pa'O National Day (ဒဲဉ်သီႏလာဗွေ) offline using traditional Thandeikta astronomical rules.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Developer: ${AppShareUtils.DEVELOPER_EMAIL}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "Version 1.0 • 100% Offline • No permissions required and no personal data collected.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
