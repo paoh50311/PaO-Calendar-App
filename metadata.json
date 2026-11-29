@@ -1,0 +1,6 @@
+{
+  "name": "Pa'O Calendar",
+  "description": "Traditional Pa'O lunar and Gregorian calendar featuring Pa'O month names, moon phases, Uposatha days, traditional almanac details, Pa'O cultural holidays, and a two-way date converter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

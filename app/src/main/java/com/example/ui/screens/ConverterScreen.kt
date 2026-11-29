@@ -1,0 +1,456 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.calendar.PaOCalendarEngine
+import com.example.model.DisplayLanguage
+import com.example.model.MoonPhase
+import com.example.model.NumeralStyle
+import com.example.model.UserPreferences
+import com.example.ui.components.DayDetailPanel
+import com.example.ui.components.Sculpted3DCard
+import com.example.viewmodel.CalendarUiState
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.TextStyle
+import java.util.Locale
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ConverterScreen(
+    state: CalendarUiState,
+    preferences: UserPreferences,
+    onUpdateGregorian: (LocalDate) -> Unit,
+    onUpdateLunar: (year: Int, monthIndex: Int, isSecondWaso: Boolean, moonPhase: MoonPhase, fortnightDay: Int) -> Unit,
+    onOpenInCalendar: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var modeIndex by remember { mutableIntStateOf(0) }
+    val language = preferences.language
+    val numerals = preferences.numeralStyle
+
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 720.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+        ) {
+            Sculpted3DCard(
+                modifier = Modifier.fillMaxWidth(),
+                depth = 4.dp,
+                elevation = 8.dp
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Text(
+                        text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
+                            "နေ့ရက်ပြောင်းလဲရန်"
+                        } else {
+                            "ပြောင်ꩻမွူးနီꩻ (Date Converter)"
+                        },
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = if (language == DisplayLanguage.PAO_ONLY) {
+                            "ပြောင်ꩻလုဲင်ႏ ခရစ်မွူးနီꩻ တွမ်ႏ ပအိုဝ်ႏလာမွူးနီꩻ"
+                        } else {
+                            "Convert between Gregorian & Pa'O Lunar Dates"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(4.dp, RoundedCornerShape(50))
+            ) {
+                SegmentedButton(
+                    selected = modeIndex == 0,
+                    onClick = { modeIndex = 0 },
+                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                    modifier = Modifier.testTag("converter_mode_greg_to_pao")
+                ) {
+                    Text(if (language == DisplayLanguage.PAO_ONLY) "ခရစ် → ပအိုဝ်ႏ" else "Gregorian → Pa'O")
+                }
+                SegmentedButton(
+                    selected = modeIndex == 1,
+                    onClick = { modeIndex = 1 },
+                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                    modifier = Modifier.testTag("converter_mode_pao_to_greg")
+                ) {
+                    Text(if (language == DisplayLanguage.PAO_ONLY) "ပအိုဝ်ႏ → ခရစ်" else "Pa'O → Gregorian")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            if (modeIndex == 0) {
+                GregorianToPaoPanel3D(
+                    date = state.converterGregorianDate,
+                    numerals = numerals,
+                    language = language,
+                    onDateChange = onUpdateGregorian
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                DayDetailPanel(
+                    selectedDate = state.converterGregorianDate,
+                    lunarDate = state.converterGregorianResult,
+                    preferences = preferences
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Button(
+                    onClick = { onOpenInCalendar(state.converterGregorianDate) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .shadow(6.dp, RoundedCornerShape(50))
+                        .testTag("open_converted_greg_in_calendar")
+                ) {
+                    Icon(Icons.Rounded.OpenInNew, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(if (language == DisplayLanguage.PAO_ONLY) "ထွားပြက္ခဒိန်ကို" else "View in Calendar")
+                }
+            } else {
+                PaoToGregorianPanel3D(
+                    state = state,
+                    language = language,
+                    numerals = numerals,
+                    onUpdateLunar = onUpdateLunar
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                DayDetailPanel(
+                    selectedDate = state.converterLunarResultDate,
+                    lunarDate = state.converterLunarResultInfo,
+                    preferences = preferences
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Button(
+                    onClick = { onOpenInCalendar(state.converterLunarResultDate) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .shadow(6.dp, RoundedCornerShape(50))
+                        .testTag("open_converted_lunar_in_calendar")
+                ) {
+                    Icon(Icons.Rounded.OpenInNew, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(if (language == DisplayLanguage.PAO_ONLY) "ထွားပြက္ခဒိန်ကို" else "View in Calendar")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun GregorianToPaoPanel3D(
+    date: LocalDate,
+    numerals: NumeralStyle,
+    language: DisplayLanguage,
+    onDateChange: (LocalDate) -> Unit
+) {
+    Sculpted3DCard(
+        modifier = Modifier.fillMaxWidth(),
+        depth = 5.dp,
+        elevation = 10.dp
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (language == DisplayLanguage.PAO_ONLY) "ခရစ်မွူးနီꩻ" else "Gregorian Date",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                OutlinedButton(
+                    onClick = { onDateChange(LocalDate.now()) },
+                    modifier = Modifier.testTag("converter_reset_today")
+                ) {
+                    Icon(Icons.Rounded.CalendarToday, contentDescription = null)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(if (language == DisplayLanguage.PAO_ONLY) "ဟန်ႏနီꩻ" else "Today")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            StepperRow3D(
+                label = if (language == DisplayLanguage.PAO_ONLY) "နေင်ႏ (Year)" else "Year",
+                valueText = PaOCalendarEngine.formatDigits(date.year, numerals),
+                onDecrement = {
+                    val y = (date.year - 1).coerceAtLeast(1900)
+                    val maxD = YearMonth.of(y, date.monthValue).lengthOfMonth()
+                    onDateChange(LocalDate.of(y, date.monthValue, date.dayOfMonth.coerceAtMost(maxD)))
+                },
+                onIncrement = {
+                    val y = (date.year + 1).coerceAtMost(2100)
+                    val maxD = YearMonth.of(y, date.monthValue).lengthOfMonth()
+                    onDateChange(LocalDate.of(y, date.monthValue, date.dayOfMonth.coerceAtMost(maxD)))
+                },
+                tagPrefix = "greg_year"
+            )
+
+            StepperRow3D(
+                label = if (language == DisplayLanguage.PAO_ONLY) "လာ (Month)" else "Month",
+                valueText = date.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH),
+                onDecrement = { onDateChange(date.minusMonths(1)) },
+                onIncrement = { onDateChange(date.plusMonths(1)) },
+                tagPrefix = "greg_month"
+            )
+
+            StepperRow3D(
+                label = if (language == DisplayLanguage.PAO_ONLY) "မွူးနီꩻ (Day)" else "Day",
+                valueText = PaOCalendarEngine.formatDigits(date.dayOfMonth, numerals),
+                onDecrement = { onDateChange(date.minusDays(1)) },
+                onIncrement = { onDateChange(date.plusDays(1)) },
+                tagPrefix = "greg_day"
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PaoToGregorianPanel3D(
+    state: CalendarUiState,
+    language: DisplayLanguage,
+    numerals: NumeralStyle,
+    onUpdateLunar: (year: Int, monthIndex: Int, isSecondWaso: Boolean, moonPhase: MoonPhase, fortnightDay: Int) -> Unit
+) {
+    val months = remember { PaOCalendarEngine.getTwelvePaOMonths() }
+    val selectedYear = state.converterLunarYear
+    val selectedMonth = state.converterLunarMonth
+    val isSecondWaso = state.converterIsSecondWaso
+    val selectedPhase = state.converterMoonPhase
+    val selectedDay = state.converterFortnightDay
+
+    Sculpted3DCard(
+        modifier = Modifier.fillMaxWidth(),
+        depth = 5.dp,
+        elevation = 10.dp
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.SwapHoriz, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
+                        "မြန်မာသက္ကရာဇ် ရွေးချယ်ရန်"
+                    } else {
+                        "ပအိုဝ်ႏ / ကောဇာႏနေင်ႏ"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            StepperRow3D(
+                label = if (language == DisplayLanguage.PAO_ONLY) "ကောဇာႏနေင်ႏ" else "Era Year",
+                valueText = PaOCalendarEngine.formatDigits(selectedYear, numerals),
+                onDecrement = { onUpdateLunar(selectedYear - 1, selectedMonth, isSecondWaso, selectedPhase, selectedDay) },
+                onIncrement = { onUpdateLunar(selectedYear + 1, selectedMonth, isSecondWaso, selectedPhase, selectedDay) },
+                tagPrefix = "lunar_year"
+            )
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
+
+            Text(
+                text = if (language == DisplayLanguage.PAO_ONLY) "လွိုက်ပအိုဝ်ႏလာ" else "Pa'O Month",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                months.forEach { m ->
+                    val label = if (language == DisplayLanguage.MYANMAR_BILINGUAL) m.nameMm else m.namePao
+                    FilterChip(
+                        selected = selectedMonth == m.monthIndex,
+                        onClick = { onUpdateLunar(selectedYear, m.monthIndex, isSecondWaso, selectedPhase, selectedDay) },
+                        label = { Text(label) }
+                    )
+                }
+            }
+
+            if (selectedMonth == 4 && state.converterLunarResultInfo.yearType > 0) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) "ဒုတိယဝါဆိုလ" else "ဒုဝါႏဆိုႏလာ (2nd Waso)",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Switch(
+                        checked = isSecondWaso,
+                        onCheckedChange = { onUpdateLunar(selectedYear, selectedMonth, it, selectedPhase, selectedDay) }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = if (language == DisplayLanguage.PAO_ONLY) "လာအခေႏအနေႏ" else "Moon Phase",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                MoonPhase.entries.forEach { phase ->
+                    FilterChip(
+                        selected = selectedPhase == phase,
+                        onClick = { onUpdateLunar(selectedYear, selectedMonth, isSecondWaso, phase, selectedDay) },
+                        label = { Text(PaOCalendarEngine.getMoonPhaseLabel(phase, language)) }
+                    )
+                }
+            }
+
+            if (selectedPhase == MoonPhase.WAXING || selectedPhase == MoonPhase.WANING) {
+                Spacer(modifier = Modifier.height(8.dp))
+                StepperRow3D(
+                    label = if (language == DisplayLanguage.PAO_ONLY) "မွူးနီꩻ (၁–၁၄)" else "Fortnight Day (1–14)",
+                    valueText = PaOCalendarEngine.formatDigits(selectedDay, numerals),
+                    onDecrement = {
+                        val nextD = if (selectedDay <= 1) 14 else selectedDay - 1
+                        onUpdateLunar(selectedYear, selectedMonth, isSecondWaso, selectedPhase, nextD)
+                    },
+                    onIncrement = {
+                        val nextD = if (selectedDay >= 14) 1 else selectedDay + 1
+                        onUpdateLunar(selectedYear, selectedMonth, isSecondWaso, selectedPhase, nextD)
+                    },
+                    tagPrefix = "lunar_day"
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepperRow3D(
+    label: String,
+    valueText: String,
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit,
+    tagPrefix: String
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 5.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shadowElevation = 3.dp
+            ) {
+                IconButton(
+                    onClick = onDecrement,
+                    modifier = Modifier.testTag("${tagPrefix}_dec")
+                ) {
+                    Icon(Icons.Rounded.Remove, contentDescription = "Decrease $label")
+                }
+            }
+            Text(
+                text = valueText,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 12.dp)
+            )
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shadowElevation = 3.dp
+            ) {
+                IconButton(
+                    onClick = onIncrement,
+                    modifier = Modifier.testTag("${tagPrefix}_inc")
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = "Increase $label")
+                }
+            }
+        }
+    }
+}

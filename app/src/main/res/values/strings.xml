@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pa\'O Calendar</string>
+    <string name="cd_previous_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+    <string name="cd_moon_phase">Lunar moon phase illustration</string>
+    <string name="cd_jump_today">Jump to today</string>
+    <string name="cd_select_month_year">Select month and year</string>
+    <string name="cd_dragon_direction">Dragon head direction</string>
+</resources>
