@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pa'O Calendar — ပအိုဝ်ႏပြက္ခဒိန် APK Download</title>
+  <style>
+    :root {
+      --bg: #0f1913;
+      --card: #16261d;
+      --gold: #f6c85f;
+      --green: #0b7a40;
+      --text: #f7f4ec;
+      --muted: #c2cbc4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Myanmar", sans-serif;
+      background: radial-gradient(circle at top, #183524, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(246, 200, 95, 0.14);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    p { margin: 0 0 18px; color: var(--muted); line-height: 1.55; font-size: 14px; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #169853, var(--green));
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 10px 24px rgba(11, 122, 64, 0.4);
+      margin-bottom: 12px;
+    }
+    .btn-secondary {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+    .steps {
+      text-align: left;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .footer {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer a { color: var(--gold); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">ANDROID • 100% OFFLINE</div>
+    <h1>ပအိုဝ်ႏပြက္ခဒိန် • Pa'O Calendar</h1>
+    <p>ပအိုဝ်ႏလာ၊ လာဆန်ꩻ/လာဗွေ/လာလောင်း၊ ဥပုသ်နီꩻ၊ ပွယ်ꩻတန်ဖုံႏတွမ်ႏ မွူးနီꩻဟဝ်/ကုဲင် အင်တာနက်မလိုႏဘဲ ထွားနွောင်ꩻဒါႏ ပြက္ခဒိန်အက်ပ်</p>
+
+    <a id="apkLink" class="btn" href="#">Download APK (ဖုန်းထဲထည့်ရန် ဒေါင်းလုဒ်ဆွဲပါ)</a>
+    <a id="releasesLink" class="btn-secondary" href="#">View All Releases</a>
+
+    <div class="steps">
+      <strong>ထည့်သွင်းနည်း —</strong><br />
+      ၁။ အပေါ်က <b>Download APK</b> ခလုတ်ကို နှိပ်၍ <code>PaO-Calendar.apk</code> ကို ဒေါင်းလုဒ်ဆွဲပါ။<br />
+      ၂။ ဒေါင်းလုဒ်ပြီးလျှင် ဖိုင်ကိုဖွင့်၍ <b>Install</b> နှိပ်ပါ (လိုအပ်ပါက Settings → Allow from this source ကို ဖွင့်ပေးပါ)။
+    </div>
+
+    <div class="footer">
+      Developer: <a href="mailto:htunofficial9@gmail.com">htunofficial9@gmail.com</a> •
+      <a href="privacy.html">Privacy Policy</a>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var host = window.location.hostname;
+      var pathParts = window.location.pathname.split("/").filter(Boolean);
+      var owner = host.endsWith(".github.io") ? host.split(".")[0] : "paoh50311";
+      var repo = (host.endsWith(".github.io") && pathParts.length > 0) ? pathParts[0] : "PaO-Calendar-App";
+      var base = "https://github.com/" + owner + "/" + repo + "/releases/latest";
+      document.getElementById("apkLink").href = base + "/download/PaO-Calendar.apk";
+      document.getElementById("releasesLink").href = base;
+    })();
+  </script>
+</body>
+</html>

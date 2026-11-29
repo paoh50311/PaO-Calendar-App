@@ -20,6 +20,14 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    val githubRepo = System.getenv("GITHUB_REPOSITORY").orEmpty()
+    val downloadUrl = if (githubRepo.isNotBlank()) {
+      "https://github.com/$githubRepo/releases/latest/download/PaO-Calendar.apk"
+    } else {
+      "https://github.com/paoh50311/PaO-Calendar-App/releases/latest/download/PaO-Calendar.apk"
+    }
+    buildConfigField("String", "APP_DOWNLOAD_URL", "\"$downloadUrl\"")
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,

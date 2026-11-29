@@ -17,12 +17,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -234,22 +237,45 @@ fun SettingsScreen(
                 }
             ) {
                 Button(
-                    onClick = { AppShareUtils.shareApp(context) },
+                    onClick = { AppShareUtils.shareDownloadLink(context) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .minimumInteractiveComponentSize()
-                        .testTag("settings_share_button")
+                        .testTag("settings_share_link_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Share,
+                        imageVector = Icons.Rounded.Link,
                         contentDescription = stringResource(R.string.cd_share_app)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = when (language) {
-                            DisplayLanguage.PAO_ONLY -> "မျှဝေပအိုဝ်ႏပြက္ခဒိန် (Share App)"
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "Pa'O Calendar ကို သူငယ်ချင်းများထံ မျှဝေမည်"
-                            DisplayLanguage.PAO_BILINGUAL -> "Share Pa'O Calendar App"
+                            DisplayLanguage.PAO_ONLY -> "ပို့ဖေႏ ဒေါင်းလုဒ်လင့်ခ် (Messenger / Chat)"
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "ဒေါင်းလုဒ်လင့်ခ် ပို့မည် (Messenger / Chat)"
+                            DisplayLanguage.PAO_BILINGUAL -> "Share Download Link (Messenger)"
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                FilledTonalButton(
+                    onClick = { AppShareUtils.shareApkFile(context) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("settings_share_apk_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.FileUpload,
+                        contentDescription = stringResource(R.string.cd_share_app)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = when (language) {
+                            DisplayLanguage.PAO_ONLY -> "ပို့ဖေႏ APK ဖိုင် (Telegram / Bluetooth)"
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "APK ဖိုင်တိုက်ရိုက် ပို့မည် (Telegram / Bluetooth)"
+                            DisplayLanguage.PAO_BILINGUAL -> "Share APK File (Telegram / Bluetooth)"
                         }
                     )
                 }

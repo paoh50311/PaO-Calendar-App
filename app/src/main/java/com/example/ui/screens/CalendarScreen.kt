@@ -37,13 +37,18 @@ import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -199,7 +204,72 @@ private fun CalendarHeroHeader3D(
     onJumpToToday: () -> Unit
 ) {
     val context = LocalContext.current
+    var showShareDialog by remember { mutableStateOf(false) }
     val language = preferences.language
+
+    if (showShareDialog) {
+        AlertDialog(
+            onDismissRequest = { showShareDialog = false },
+            title = {
+                Text(
+                    text = when (language) {
+                        DisplayLanguage.PAO_ONLY -> "မျှဝေနယ်ꩻ လွိုက်ရွေꩻ"
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "မျှဝေမည့်နည်းလမ်း ရွေးချယ်ပါ"
+                        DisplayLanguage.PAO_BILINGUAL -> "Share Pa'O Calendar"
+                    }
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = {
+                            showShareDialog = false
+                            AppShareUtils.shareDownloadLink(context)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("dialog_share_link_button")
+                    ) {
+                        Icon(imageVector = Icons.Rounded.Link, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
+                                "ဒေါင်းလုဒ်လင့်ခ် ပို့မည် (Messenger / Chat)"
+                            } else {
+                                "Share Download Link (Messenger)"
+                            }
+                        )
+                    }
+                    FilledTonalButton(
+                        onClick = {
+                            showShareDialog = false
+                            AppShareUtils.shareApkFile(context)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .testTag("dialog_share_apk_button")
+                    ) {
+                        Icon(imageVector = Icons.Rounded.FileUpload, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (language == DisplayLanguage.MYANMAR_BILINGUAL) {
+                                "APK ဖိုင်တိုက်ရိုက် ပို့မည် (Telegram / Bluetooth)"
+                            } else {
+                                "Share APK File (Telegram / Bluetooth)"
+                            }
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showShareDialog = false }) {
+                    Text(if (language == DisplayLanguage.MYANMAR_BILINGUAL) "ပိတ်မည်" else "Close")
+                }
+            }
+        )
+    }
     val numerals = preferences.numeralStyle
     val firstDayCell = state.monthGrid.firstOrNull { it.isCurrentMonth }?.lunarDate
     val lastDayCell = state.monthGrid.lastOrNull { it.isCurrentMonth }?.lunarDate
@@ -317,7 +387,7 @@ private fun CalendarHeroHeader3D(
                                 shadowElevation = 4.dp
                             ) {
                                 IconButton(
-                                    onClick = { AppShareUtils.shareApp(context) },
+                                    onClick = { showShareDialog = true },
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
                                         .testTag("share_app_button")

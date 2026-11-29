@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   build:
@@ -77,3 +79,26 @@ jobs:
             --latest \
             --title "Pa'O Calendar APK (Build #${{ github.run_number }})" \
             --notes "Direct APK download for Pa'O Calendar (v1+v2+v3 signed)."
+
+  deploy-download-page:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        continue-on-error: true
+        uses: actions/configure-pages@v5
+      - name: Upload download page artifact
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Deploy to GitHub Pages
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
