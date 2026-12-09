@@ -9,6 +9,9 @@
     <string name="cd_dragon_direction">Dragon head direction</string>
     <string name="cd_share_app">Share Pa\'O Calendar</string>
     <string name="cd_contact_developer">Contact developer via Gmail</string>
+    <string name="cd_contact_facebook">Contact developer on Facebook</string>
+    <string name="cd_check_update">Check for Pa\'O Calendar update</string>
     <string name="share_chooser_title">Share Pa\'O Calendar</string>
     <string name="share_unavailable">No sharing app available</string>
+    <string name="cd_ad_banner">Advertisement banner</string>
 </resources>

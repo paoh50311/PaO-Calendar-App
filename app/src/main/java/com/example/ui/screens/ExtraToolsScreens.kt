@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Stars
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -86,6 +87,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.calendar.PaOAstrologyEngine
 import com.example.calendar.PaOCalendarEngine
@@ -93,6 +95,7 @@ import com.example.model.CalendarNote
 import com.example.model.DisplayLanguage
 import com.example.model.ThemeBackgroundPreset
 import com.example.model.UserPreferences
+import com.example.ui.components.AppUpdateDialog
 import com.example.ui.components.Extruded3DText
 import com.example.ui.components.Glossy3DIconBadge
 import com.example.ui.components.Sculpted3DCard
@@ -1047,21 +1050,56 @@ fun AboutAppScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = if (language == DisplayLanguage.THAI) "เวอร์ชัน 2.0 • ออฟไลน์ 100%" else "Version 2.0 • 100% Offline",
+                        text = if (language == DisplayLanguage.THAI) {
+                            "เวอร์ชัน ${BuildConfig.VERSION_NAME} (Build #${BuildConfig.APP_BUILD_NUMBER}) • ปฏิทินออฟไลน์"
+                        } else {
+                            "Version ${BuildConfig.VERSION_NAME} (Build #${BuildConfig.APP_BUILD_NUMBER}) • Offline Calendar"
+                        },
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = when (language) {
-                            DisplayLanguage.THAI -> "ปฏิทินจันทรคติปะโอ-พม่าแบบดั้งเดิม ไม่มีโฆษณา ใช้งานแบบออฟไลน์ได้เต็มรูปแบบ และไม่เก็บข้อมูลส่วนตัว"
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာနှင့် ပအိုဝ်းရိုးရာပြက္ခဒိန်ကို အင်တာနက်မလိုဘဲ ကြော်ငြာမပါ အခမဲ့ အသုံးပြုနိုင်ပါသည်။"
-                            else -> "Traditional Pa'O lunisolar calendar powered by Thandeikta astronomical calculations. Zero ads, zero permissions required for offline browsing, and zero personal data collected."
+                            DisplayLanguage.THAI -> "ปฏิทินจันทรคติปะโอ-พม่าแบบดั้งเดิม ใช้งานปฏิทินแบบออฟไลน์ได้เต็มรูปแบบ รองรับ 4 ภาษา และมีแบนเนอร์โฆษณา Google AdMob เพื่อสนับสนุนการพัฒนา"
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာနှင့် ပအိုဝ်းရိုးရာပြက္ခဒိန်ကို အင်တာနက်မလိုဘဲ အခမဲ့ အသုံးပြုနိုင်ပါသည်။ ဖွံ့ဖြိုးတိုးတက်မှု ပံ့ပိုးရန် အင်တာနက်ရှိချိန်တွင် အောက်ခြေ Banner ကြော်ငြာ ပြသပါသည်။"
+                            else -> "Traditional Pa'O lunisolar calendar powered by Thandeikta astronomical calculations. All calendar features work offline, supported by a lightweight Google AdMob bottom banner when online."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+
+            var showUpdateDialog by remember { mutableStateOf(false) }
+            if (showUpdateDialog) {
+                AppUpdateDialog(
+                    language = language,
+                    onDismiss = { showUpdateDialog = false }
+                )
+            }
+
+            Button(
+                onClick = { showUpdateDialog = true },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF147A46),
+                    contentColor = Color.White
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+                    .testTag("about_update_app_button")
+            ) {
+                Icon(Icons.Rounded.SystemUpdate, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "Pa'O Calendar Update (ဗားရှင်းအသစ်စစ်ရန်)"
+                        DisplayLanguage.PAO_ONLY -> "Pa'O Calendar Update (စစ်ဆေꩻဗားသျှင်းအသစ်)"
+                        DisplayLanguage.THAI -> "อัปเดต Pa'O Calendar"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O Calendar Update"
+                    }
+                )
             }
 
             Button(
@@ -1145,10 +1183,34 @@ fun AboutAppScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .minimumInteractiveComponentSize()
+                    .testTag("about_contact_email_button")
             ) {
                 Icon(Icons.Rounded.Email, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Developer: ${AppShareUtils.DEVELOPER_EMAIL}")
+                Text("Email: ${AppShareUtils.DEVELOPER_EMAIL}")
+            }
+
+            OutlinedButton(
+                onClick = { AppShareUtils.openDeveloperFacebook(context) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .minimumInteractiveComponentSize()
+                    .testTag("about_contact_facebook_button")
+            ) {
+                Icon(
+                    Icons.Rounded.Public,
+                    contentDescription = null,
+                    tint = Color(0xFF1877F2)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "Facebook မှ ဆက်သွယ်ရန်"
+                        DisplayLanguage.PAO_ONLY -> "ဆက်သွယ်ႏ Facebook ကို"
+                        DisplayLanguage.THAI -> "ติดต่อผ่าน Facebook"
+                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Contact on Facebook"
+                    }
+                )
             }
         }
     }

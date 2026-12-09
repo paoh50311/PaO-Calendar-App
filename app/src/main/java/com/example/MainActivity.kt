@@ -16,10 +16,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -47,6 +49,7 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -68,8 +71,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -88,11 +93,14 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ads.AdMobManager
 import com.example.model.CalendarNote
 import com.example.model.DisplayLanguage
 import com.example.model.ThemeBackgroundPreset
 import com.example.model.UserPreferences
 import com.example.notifications.ReminderScheduler
+import com.example.ui.components.AdMobBannerBar
+import com.example.ui.components.AppUpdateDialog
 import com.example.ui.components.Extruded3DText
 import com.example.ui.components.Glossy3DIconBadge
 import com.example.ui.screens.AboutAppScreen
@@ -122,6 +130,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        AdMobManager.initialize(applicationContext)
         setContent {
             val viewModel: PaOCalendarViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -225,6 +234,15 @@ private fun PaOCalendarApp(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
     val language = preferences.language
+    val isAdsInitialized by AdMobManager.isInitialized.collectAsStateWithLifecycle()
+    var showUpdateDialog by remember { mutableStateOf(false) }
+
+    if (showUpdateDialog) {
+        AppUpdateDialog(
+            language = language,
+            onDismiss = { showUpdateDialog = false }
+        )
+    }
 
     LaunchedEffect(preferences.sabbathReminderEnabled, preferences.holidayReminderEnabled) {
         ReminderScheduler.syncSchedule(
@@ -261,6 +279,10 @@ private fun PaOCalendarApp(
                     viewModel.openSecondary(dest)
                     coroutineScope.launch { drawerState.close() }
                 },
+                onCheckUpdate = {
+                    coroutineScope.launch { drawerState.close() }
+                    showUpdateDialog = true
+                },
                 onShareApp = {
                     coroutineScope.launch { drawerState.close() }
                     AppShareUtils.shareDownloadLink(context, language)
@@ -271,14 +293,22 @@ private fun PaOCalendarApp(
         Box(modifier = Modifier.fillMaxSize()) {
             ThemeBackgroundBackdrop(preferences = preferences)
 
-            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                val topHorizontalInsets = WindowInsets.safeDrawing.only(
+                    WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+                )
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) {
                 val useRail = maxWidth >= 600.dp
 
                 if (uiState.secondaryDestination != SecondaryDestination.NONE) {
                     Scaffold(
                         modifier = Modifier.fillMaxSize(),
                         containerColor = Color.Transparent,
-                        contentWindowInsets = WindowInsets.safeDrawing
+                        contentWindowInsets = topHorizontalInsets
                     ) { innerPadding ->
                         Box(
                             modifier = Modifier
@@ -385,15 +415,14 @@ private fun PaOCalendarApp(
                     Scaffold(
                         modifier = Modifier.fillMaxSize(),
                         containerColor = Color.Transparent,
-                        contentWindowInsets = WindowInsets.safeDrawing,
+                        contentWindowInsets = topHorizontalInsets,
                         bottomBar = {
                             if (!useRail) {
                                 val barShape = RoundedCornerShape(26.dp)
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .navigationBarsPadding()
-                                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                                        .padding(horizontal = 14.dp, vertical = 6.dp)
                                         .shadow(14.dp, barShape)
                                         .clip(barShape)
                                         .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
@@ -572,6 +601,18 @@ private fun PaOCalendarApp(
                         }
                     }
                 }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                ) {
+                    AdMobBannerBar(
+                        isSdkInitialized = isAdsInitialized,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }
@@ -672,6 +713,7 @@ private fun PaODrawerContent(
     secondaryDestination: SecondaryDestination,
     onSelectHome: () -> Unit,
     onOpenSecondary: (SecondaryDestination) -> Unit,
+    onCheckUpdate: () -> Unit,
     onShareApp: () -> Unit
 ) {
     ModalDrawerSheet(
@@ -971,6 +1013,36 @@ private fun PaODrawerContent(
             )
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp))
+
+            NavigationDrawerItem(
+                label = {
+                    Extruded3DText(
+                        text = when (language) {
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "Pa'O Calendar Update"
+                            DisplayLanguage.PAO_ONLY -> "Pa'O Calendar Update"
+                            DisplayLanguage.THAI -> "อัปเดต Pa'O Calendar"
+                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O Calendar Update"
+                        },
+                        depthDp = 0.7.dp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
+                selected = false,
+                onClick = onCheckUpdate,
+                icon = {
+                    Glossy3DIconBadge(
+                        icon = Icons.Rounded.SystemUpdate,
+                        contentDescription = null,
+                        size = 30.dp,
+                        shape = RoundedCornerShape(9.dp),
+                        topColor = Color(0xFF1F7A4D),
+                        bottomColor = Color(0xFF0E492C)
+                    )
+                },
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .testTag("drawer_update")
+            )
 
             NavigationDrawerItem(
                 label = {

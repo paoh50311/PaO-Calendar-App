@@ -20,6 +20,7 @@ import java.net.URLEncoder
 
 object AppShareUtils {
     const val DEVELOPER_EMAIL = "htunofficial9@gmail.com"
+    const val DEVELOPER_FACEBOOK_URL = "https://www.facebook.com/share/1F6WQShpdN/"
 
     private fun buildShareCaption(language: DisplayLanguage): String = when (language) {
         DisplayLanguage.PAO_ONLY ->
@@ -199,7 +200,41 @@ object AppShareUtils {
         try {
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
+            copyToClipboard(context, DEVELOPER_EMAIL)
             Toast.makeText(context, DEVELOPER_EMAIL, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun openDeveloperFacebook(context: Context) {
+        openExternalUrl(context, DEVELOPER_FACEBOOK_URL)
+    }
+
+    fun openUpdateDownload(
+        context: Context,
+        url: String = BuildConfig.APP_DOWNLOAD_URL
+    ) {
+        openExternalUrl(context, url.ifBlank { BuildConfig.APP_DOWNLOAD_URL })
+    }
+
+    fun openReleasePage(
+        context: Context,
+        url: String = BuildConfig.APP_RELEASE_PAGE_URL
+    ) {
+        openExternalUrl(context, url.ifBlank { BuildConfig.APP_RELEASE_PAGE_URL })
+    }
+
+    private fun openExternalUrl(context: Context, url: String) {
+        val safeUrl = if (url.startsWith("https://") || url.startsWith("http://")) {
+            url
+        } else {
+            return
+        }
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl))
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            copyToClipboard(context, safeUrl)
+            Toast.makeText(context, safeUrl, Toast.LENGTH_LONG).show()
         }
     }
 }

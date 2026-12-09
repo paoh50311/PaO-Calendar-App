@@ -16,8 +16,9 @@ android {
     applicationId = "com.aistudio.paocalendar.pxmkzv"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    val ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+    versionCode = maxOf(2, ciRunNumber)
+    versionName = "2.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -27,9 +28,12 @@ android {
     val repoName = effectiveRepo.substringAfter("/", "PaO-Calendar-App")
     val downloadUrl = "https://github.com/$effectiveRepo/releases/latest/download/PaO-Calendar.apk"
     val releasePageUrl = "https://github.com/$effectiveRepo/releases/latest"
+    val releaseApiUrl = "https://api.github.com/repos/$effectiveRepo/releases/latest"
     val webPageUrl = "https://$owner.github.io/$repoName/"
+    buildConfigField("int", "APP_BUILD_NUMBER", "$ciRunNumber")
     buildConfigField("String", "APP_DOWNLOAD_URL", "\"$downloadUrl\"")
     buildConfigField("String", "APP_RELEASE_PAGE_URL", "\"$releasePageUrl\"")
+    buildConfigField("String", "APP_RELEASE_API_URL", "\"$releaseApiUrl\"")
     buildConfigField("String", "APP_WEB_PAGE_URL", "\"$webPageUrl\"")
   }
 
@@ -56,11 +60,13 @@ android {
       isCrunchPngs = false
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      buildConfigField("boolean", "USE_TEST_ADS", "false")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
     }
     debug {
+      buildConfigField("boolean", "USE_TEST_ADS", "true")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("debugConfig")
@@ -135,6 +141,7 @@ dependencies {
   // implementation(libs.logging.interceptor)
   // implementation(libs.moshi.kotlin)
   // implementation(libs.okhttp)
+  implementation(libs.play.services.ads)
   // implementation(libs.play.services.location)
   // implementation(libs.retrofit)
   testImplementation(libs.androidx.compose.ui.test.junit4)

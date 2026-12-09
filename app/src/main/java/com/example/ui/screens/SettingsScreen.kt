@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -63,12 +64,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.model.DisplayLanguage
 import com.example.model.NumeralStyle
 import com.example.model.ThemePreference
 import com.example.model.UserPreferences
 import com.example.notifications.ReminderScheduler
+import com.example.ui.components.AppUpdateDialog
 import com.example.ui.components.Extruded3DText
 import com.example.ui.components.Glossy3DIconBadge
 import com.example.ui.components.Sculpted3DCard
@@ -554,15 +557,51 @@ fun SettingsScreen(
                 }
             }
 
+            var showUpdateDialog by remember { mutableStateOf(false) }
+            if (showUpdateDialog) {
+                AppUpdateDialog(
+                    language = language,
+                    onDismiss = { showUpdateDialog = false }
+                )
+            }
+
             SettingsSectionCard3D(
                 icon = Icons.Rounded.Share,
                 title = when (language) {
-                    DisplayLanguage.PAO_ONLY -> "မျှဝေတွမ်ႏ ဆက်သွယ်ႏရန်ႏ"
-                    DisplayLanguage.MYANMAR_BILINGUAL -> "မျှဝေရန်နှင့် ဆက်သွယ်ရန်"
-                    DisplayLanguage.THAI -> "แชร์แอปและติดต่อผู้พัฒนา"
-                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share & Developer Contact"
+                    DisplayLanguage.PAO_ONLY -> "Update ၊ မျှဝေ တွမ်ႏ ဆက်သွယ်ႏရန်ႏ"
+                    DisplayLanguage.MYANMAR_BILINGUAL -> "Update ၊ မျှဝေရန်နှင့် ဆက်သွယ်ရန်"
+                    DisplayLanguage.THAI -> "อัปเดต แชร์แอป และติดต่อผู้พัฒนา"
+                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Update, Share & Contact"
                 }
             ) {
+                Button(
+                    onClick = { showUpdateDialog = true },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF147A46),
+                        contentColor = Color.White
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("settings_update_app_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.SystemUpdate,
+                        contentDescription = stringResource(R.string.cd_check_update)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = when (language) {
+                            DisplayLanguage.PAO_ONLY -> "Pa'O Calendar Update (စစ်ဆေꩻဗားသျှင်းအသစ်)"
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "Pa'O Calendar Update (ဗားရှင်းအသစ်စစ်ရန်)"
+                            DisplayLanguage.THAI -> "อัปเดต Pa'O Calendar (ตรวจสอบเวอร์ชันใหม่)"
+                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O Calendar Update"
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
                 Button(
                     onClick = { AppShareUtils.shareToFacebook(context, language) },
                     colors = ButtonDefaults.buttonColors(
@@ -663,6 +702,10 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
+                HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+
+                Spacer(modifier = Modifier.height(8.dp))
+
                 OutlinedButton(
                     onClick = { AppShareUtils.contactDeveloper(context) },
                     modifier = Modifier
@@ -676,6 +719,31 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(text = AppShareUtils.DEVELOPER_EMAIL)
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                OutlinedButton(
+                    onClick = { AppShareUtils.openDeveloperFacebook(context) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("settings_contact_facebook_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Public,
+                        contentDescription = stringResource(R.string.cd_contact_facebook),
+                        tint = Color(0xFF1877F2)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = when (language) {
+                            DisplayLanguage.MYANMAR_BILINGUAL -> "Facebook မှ ဆက်သွယ်ရန်"
+                            DisplayLanguage.PAO_ONLY -> "ဆက်သွယ်ႏ Facebook ကို"
+                            DisplayLanguage.THAI -> "ติดต่อผ่าน Facebook"
+                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Contact on Facebook"
+                        }
+                    )
                 }
             }
 
@@ -708,7 +776,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = when (language) {
-                                DisplayLanguage.THAI -> "คำนวณปฏิทินจันทรคติปะโอ ปีอธิกมาส วันพระ มุมมองรายปี บันทึกส่วนตัว และโหราศาสตร์แบบออฟไลน์ 100%"
+                                DisplayLanguage.THAI -> "คำนวณปฏิทินจันทรคติปะโอ ปีอธิกมาส วันพระ มุมมองรายปี บันทึกส่วนตัว และโหราศาสตร์แบบออฟไลน์"
                                 DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာ/ပအိုဝ်း လဆန်းလဆုတ်၊ ဝါထပ်နှစ်၊ ဥပုသ်ရက်၊ နှစ်စဉ်ပြက္ခဒိန်၊ မှတ်စုနှင့် ဗေဒင်တွက်ချက်မှုများကို အင်တာနက်မလိုဘဲ အသုံးပြုနိုင်သည်။"
                                 else -> "Calculates Pa'O lunisolar dates, Watat intercalary years, Uposatha days, yearly view, personal notes, astrology tools, and Pa'O National Day offline using traditional Thandeikta astronomical rules."
                             },
@@ -717,13 +785,13 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Developer: ${AppShareUtils.DEVELOPER_EMAIL}",
+                            text = "Contact: ${AppShareUtils.DEVELOPER_EMAIL}",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Version 2.0 • 100% Offline • Ad-Free • Zero personal data collected.",
+                            text = "Version ${BuildConfig.VERSION_NAME} (Build #${BuildConfig.APP_BUILD_NUMBER}) • Offline Calendar",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
