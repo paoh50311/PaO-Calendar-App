@@ -127,10 +127,10 @@ fun FestivalsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Extruded3DText(
                                 text = when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> "ပွဲတော်များနှင့် ရက်ထူးရက်မြတ်"
                                     DisplayLanguage.THAI -> "วันสำคัญและเทศกาลประจำปี"
                                     DisplayLanguage.ENGLISH -> "Holidays & Cultural Festivals"
                                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ပွယ်ꩻတန်တွမ်ႏ မွူးနီꩻထူꩻဖုံႏ"
+                                    else -> "ပွဲတော်များနှင့် ရက်ထူးရက်မြတ်"
                                 },
                                 style = MaterialTheme.typography.titleLarge,
                                 color = Color(0xFFFFFAF0),
@@ -141,9 +141,9 @@ fun FestivalsScreen(
                             Text(
                                 text = when (language) {
                                     DisplayLanguage.PAO_ONLY -> "နျꩻမွူးနီꩻတဲင် ထွားချာပြက္ခဒိန်ကိုလꩻ"
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> "နေ့ရက်ကိုနှိပ်၍ ပြက္ခဒိန်တွင် ကြည့်ရှုနိုင်သည်"
                                     DisplayLanguage.THAI -> "ประเพณีปะโอ วันพระ และปฏิทินจันทรคติ 12 เดือน"
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O Festivals, Uposatha & 12 Lunar Months"
+                                    else -> "နေ့ရက်ကိုနှိပ်၍ ပြက္ခဒိန်တွင် ကြည့်ရှုနိုင်သည်"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color(0xFFE7DCCB)
@@ -215,9 +215,9 @@ fun FestivalsScreen(
                         Text(
                             when (language) {
                                 DisplayLanguage.PAO_ONLY -> "ကားကအဝ်ႏ"
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "အားလုံး"
                                 DisplayLanguage.THAI -> "ทั้งหมด"
                                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "All Holidays"
+                                else -> "အားလုံး"
                             }
                         )
                     },
@@ -233,9 +233,9 @@ fun FestivalsScreen(
                         Text(
                             when (language) {
                                 DisplayLanguage.PAO_ONLY -> "ပအိုဝ်ႏယေန်ႏငဲ"
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "ပအိုဝ်းရိုးရာ"
                                 DisplayLanguage.THAI -> "วัฒนธรรมปะโอ"
                                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O Heritage"
+                                else -> "ပအိုဝ်းရိုးရာ"
                             }
                         )
                     },
@@ -251,9 +251,9 @@ fun FestivalsScreen(
                         Text(
                             when (language) {
                                 DisplayLanguage.PAO_ONLY -> "လာဗွေ/ဥပုသ်"
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "လပြည့်/ဥပုသ်"
                                 DisplayLanguage.THAI -> "วันเพ็ญ/วันพระ"
                                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Full Moon"
+                                else -> "လပြည့်/ဥပုသ်"
                             }
                         )
                     },
@@ -266,9 +266,9 @@ fun FestivalsScreen(
                         Text(
                             when (language) {
                                 DisplayLanguage.PAO_ONLY -> "ပအိုဝ်ႏလာ ၁၂ လာ"
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "၁၂ လရာသီ"
                                 DisplayLanguage.THAI -> "เดือนปะโอ 12 เดือน"
                                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "12 Pa'O Months"
+                                else -> "၁၂ လရာသီ"
                             }
                         )
                     },
@@ -470,9 +470,9 @@ private fun PaOMonthGuideCard3D(
                     text = when (language) {
                         DisplayLanguage.PAO_ONLY -> "${monthInfo.namePao}လာ"
                         DisplayLanguage.PAO_BILINGUAL -> "${monthInfo.namePao}လာ (${monthInfo.nameMm} • ${monthInfo.nameEn})"
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "${monthInfo.nameMm} (${monthInfo.namePao} • ${monthInfo.nameEn})"
                         DisplayLanguage.THAI -> monthInfo.nameTh
                         DisplayLanguage.ENGLISH -> "${monthInfo.nameEn} (${monthInfo.namePao})"
+                        else -> "${monthInfo.nameMm} (${monthInfo.namePao} • ${monthInfo.nameEn})"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface

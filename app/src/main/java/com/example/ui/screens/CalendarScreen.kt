@@ -28,10 +28,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import com.example.ui.components.ChooseLanguageModal
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -167,6 +169,16 @@ fun CalendarScreen(
         )
     }
 
+    var showLanguageModal by remember { mutableStateOf(false) }
+
+    if (showLanguageModal) {
+        ChooseLanguageModal(
+            currentLanguage = preferences.language,
+            onSelectLanguage = onSelectLanguage,
+            onDismiss = { showLanguageModal = false }
+        )
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
         CalendarUtilityTopBar(
             state = state,
@@ -179,7 +191,8 @@ fun CalendarScreen(
 
         QuickLanguageSwitcherBar3D(
             selectedLanguage = preferences.language,
-            onSelectLanguage = onSelectLanguage
+            onSelectLanguage = onSelectLanguage,
+            onOpenFullSelector = { showLanguageModal = true }
         )
 
         BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -376,12 +389,16 @@ private fun CalendarUtilityTopBar(
 @Composable
 private fun QuickLanguageSwitcherBar3D(
     selectedLanguage: DisplayLanguage,
-    onSelectLanguage: (DisplayLanguage) -> Unit
+    onSelectLanguage: (DisplayLanguage) -> Unit,
+    onOpenFullSelector: () -> Unit
 ) {
     val quickLanguages = remember {
         listOf(
             DisplayLanguage.MYANMAR_BILINGUAL to "မြန်မာ",
             DisplayLanguage.PAO_ONLY to "ပအိုဝ်ႏ",
+            DisplayLanguage.MON to "မွန်",
+            DisplayLanguage.SHAN to "ရှမ်း",
+            DisplayLanguage.KAREN to "ကရင်",
             DisplayLanguage.THAI to "ไทย",
             DisplayLanguage.ENGLISH to "English"
         )
@@ -389,6 +406,7 @@ private fun QuickLanguageSwitcherBar3D(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
             .padding(horizontal = 14.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -403,7 +421,6 @@ private fun QuickLanguageSwitcherBar3D(
 
             Box(
                 modifier = Modifier
-                    .weight(1f)
                     .shadow(if (isSelected) 5.dp else 2.dp, pillShape)
                     .clip(pillShape)
                     .background(lipColor)
@@ -411,7 +428,6 @@ private fun QuickLanguageSwitcherBar3D(
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
                         .clip(pillShape)
                         .background(faceColor)
                         .border(
@@ -420,7 +436,7 @@ private fun QuickLanguageSwitcherBar3D(
                             shape = pillShape
                         )
                         .clickable { onSelectLanguage(lang) }
-                        .padding(vertical = 7.dp, horizontal = 4.dp)
+                        .padding(vertical = 7.dp, horizontal = 12.dp)
                         .testTag("quick_lang_${lang.name}"),
                     contentAlignment = Alignment.Center
                 ) {
@@ -435,6 +451,27 @@ private fun QuickLanguageSwitcherBar3D(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+            }
+        }
+
+        // More languages globe icon button
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 2.dp,
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .clickable { onOpenFullSelector() }
+                .testTag("quick_lang_more_button")
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Rounded.Public,
+                    contentDescription = "All Languages",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
     }
@@ -462,7 +499,8 @@ private fun CalendarHeroHeader3D(
                         DisplayLanguage.PAO_ONLY -> "မျှဝေနယ်ꩻ လွိုက်ရွေꩻ"
                         DisplayLanguage.MYANMAR_BILINGUAL -> "မျှဝေမည့်နည်းလမ်း ရွေးချယ်ပါ"
                         DisplayLanguage.THAI -> "เลือกวิธีแชร์แอป"
-                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share Pa'O Calendar"
+                        DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "မျှဝေရန်"
+                        else -> "Share Pa'O Calendar"
                     }
                 )
             },
@@ -489,7 +527,8 @@ private fun CalendarHeroHeader3D(
                                 DisplayLanguage.MYANMAR_BILINGUAL -> "ဖေ့ဘုတ်ပေါ် မျှဝေမည် (Facebook)"
                                 DisplayLanguage.PAO_ONLY -> "မျှဝေဖေႏ ဖေ့ဘုတ်လောင်း (Facebook)"
                                 DisplayLanguage.THAI -> "แชร์ไปยัง Facebook"
-                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share on Facebook"
+                                DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "Facebook သို့ မျှဝေမည်"
+                                else -> "Share on Facebook"
                             }
                         )
                     }
@@ -510,7 +549,8 @@ private fun CalendarHeroHeader3D(
                                 DisplayLanguage.MYANMAR_BILINGUAL -> "အခြား App သို့ ပို့မည် (Messenger / Chat)"
                                 DisplayLanguage.PAO_ONLY -> "ပို့ဖေႏ ဒေါင်းလုဒ်လင့်ခ် (Messenger / Chat)"
                                 DisplayLanguage.THAI -> "แชร์ลิงก์ให้เพื่อน (Messenger / Line)"
-                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share Download Link (All Apps)"
+                                DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "လင့်ခ် ပို့မည် (Messenger / Chat)"
+                                else -> "Share Download Link (All Apps)"
                             }
                         )
                     }
@@ -531,7 +571,8 @@ private fun CalendarHeroHeader3D(
                                 DisplayLanguage.MYANMAR_BILINGUAL -> "လင့်ခ်ကူးယူမည် (Copy Link)"
                                 DisplayLanguage.PAO_ONLY -> "ကူꩻယူႏလင့်ခ် (Copy Link)"
                                 DisplayLanguage.THAI -> "คัดลอกลิงก์ดาวน์โหลด"
-                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Copy Download Link"
+                                DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "လင့်ခ် ကူးယူမည်"
+                                else -> "Copy Download Link"
                             }
                         )
                     }
@@ -552,7 +593,8 @@ private fun CalendarHeroHeader3D(
                                 DisplayLanguage.MYANMAR_BILINGUAL -> "APK ဖိုင်တိုက်ရိုက် ပို့မည် (Telegram / Bluetooth)"
                                 DisplayLanguage.PAO_ONLY -> "ပို့ဖေႏ APK ဖိုင် (Telegram / Bluetooth)"
                                 DisplayLanguage.THAI -> "ส่งไฟล์ APK โดยตรง (Telegram / Bluetooth)"
-                                DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share APK File (Telegram / Bluetooth)"
+                                DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "APK ဖိုင် ပို့မည်"
+                                else -> "Share APK File (Telegram / Bluetooth)"
                             }
                         )
                     }
@@ -565,7 +607,8 @@ private fun CalendarHeroHeader3D(
                             DisplayLanguage.MYANMAR_BILINGUAL -> "ပိတ်မည်"
                             DisplayLanguage.PAO_ONLY -> "ပေ့ꩻ"
                             DisplayLanguage.THAI -> "ปิด"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Close"
+                            DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "ပိတ်မည်"
+                            else -> "Close"
                         }
                     )
                 }
@@ -636,7 +679,10 @@ private fun CalendarHeroHeader3D(
                                     DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာပြက္ခဒိန်"
                                     DisplayLanguage.THAI -> "ปฏิทินปะโอ • พม่า"
                                     DisplayLanguage.ENGLISH -> "Pa'O Calendar"
-                                    DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ပအိုဝ်ႏပြက္ခဒိန်"
+                                    DisplayLanguage.MON -> "ပြက္ခဒိန်မန်"
+                                    DisplayLanguage.SHAN -> "ပၵ်းယဵမ်ႈဝၼ်းတႆး"
+                                    DisplayLanguage.KAREN -> "ကညီပျက္ခဒါ"
+                                    else -> "ပအိုဝ်ႏပြက္ခဒိန်"
                                 },
                                 style = MaterialTheme.typography.labelLarge,
                                 color = Color(0xFFFFD86B),
@@ -678,7 +724,10 @@ private fun CalendarHeroHeader3D(
                                         DisplayLanguage.MYANMAR_BILINGUAL -> "$lunarMonthSpan • $myYear ခုနှစ်"
                                         DisplayLanguage.THAI -> "$lunarMonthSpan • จ.ศ. ${state.selectedLunarDate.myanmarYear}"
                                         DisplayLanguage.ENGLISH -> "$lunarMonthSpan • ME ${state.selectedLunarDate.myanmarYear}"
-                                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "$lunarMonthSpan • နေင်ႏ $myYear ဗာႏ"
+                                        DisplayLanguage.MON -> "$lunarMonthSpan • $myYear သၞာံ"
+                                        DisplayLanguage.SHAN -> "$lunarMonthSpan • ပီ $myYear"
+                                        DisplayLanguage.KAREN -> "$lunarMonthSpan • $myYear နံၣ်"
+                                        else -> "$lunarMonthSpan • နေင်ႏ $myYear ဗာႏ"
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = Color(0xFFFBE9D2),
@@ -722,7 +771,10 @@ private fun CalendarHeroHeader3D(
                                         DisplayLanguage.PAO_ONLY -> "ဟန်ႏနီꩻ"
                                         DisplayLanguage.MYANMAR_BILINGUAL -> "ယနေ့"
                                         DisplayLanguage.THAI -> "วันนี้"
-                                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Today"
+                                        DisplayLanguage.MON -> "တ္ၚဲဏအ်"
+                                        DisplayLanguage.SHAN -> "မိူဝ်ႈၼႆႉ"
+                                        DisplayLanguage.KAREN -> "မုၢ်မဆါတနံၤ"
+                                        else -> "Today"
                                     },
                                     style = MaterialTheme.typography.labelMedium,
                                     depthDp = 0.9.dp,
@@ -750,7 +802,10 @@ private fun CalendarHeroHeader3D(
                                     DisplayLanguage.MYANMAR_BILINGUAL -> "သာသနာနှစ် $sasana"
                                     DisplayLanguage.THAI -> "พ.ศ. ${state.selectedLunarDate.sasanaYear}"
                                     DisplayLanguage.ENGLISH -> "BE ${state.selectedLunarDate.sasanaYear}"
-                                    DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "သာသနာႏနေင်ႏ $sasana"
+                                    DisplayLanguage.MON -> "သာသနာ $sasana"
+                                    DisplayLanguage.SHAN -> "သႃႇသၼႃႇ $sasana"
+                                    DisplayLanguage.KAREN -> "သာသနာ $sasana"
+                                    else -> "သာသနာႏနေင်ႏ $sasana"
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 color = Color(0xFFFFF1D0),
@@ -885,7 +940,10 @@ private fun CalendarMonthGridCard3D(
                         DisplayLanguage.MYANMAR_BILINGUAL -> "လပြည့်"
                         DisplayLanguage.THAI -> "วันเพ็ญ"
                         DisplayLanguage.ENGLISH -> "Full"
-                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "လာဗွေ"
+                        DisplayLanguage.MON -> "ပေင်"
+                        DisplayLanguage.SHAN -> "မူၼ်း"
+                        DisplayLanguage.KAREN -> "ပှဲၤ"
+                        else -> "လာဗွေ"
                     }
                 )
                 LegendDot3D(
@@ -894,7 +952,10 @@ private fun CalendarMonthGridCard3D(
                         DisplayLanguage.MYANMAR_BILINGUAL -> "လကွယ်"
                         DisplayLanguage.THAI -> "วันดับ"
                         DisplayLanguage.ENGLISH -> "New"
-                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "လာမား"
+                        DisplayLanguage.MON -> "အိုတ်"
+                        DisplayLanguage.SHAN -> "လပ်း"
+                        DisplayLanguage.KAREN -> "တုၤ"
+                        else -> "လာမား"
                     }
                 )
                 LegendDot3D(
@@ -903,7 +964,10 @@ private fun CalendarMonthGridCard3D(
                         DisplayLanguage.MYANMAR_BILINGUAL -> "ဥပုသ်"
                         DisplayLanguage.THAI -> "วันพระ"
                         DisplayLanguage.ENGLISH -> "Sabbath"
-                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ဥပုသ်"
+                        DisplayLanguage.MON -> "သဳလ်"
+                        DisplayLanguage.SHAN -> "သိၼ်"
+                        DisplayLanguage.KAREN -> "ဘူၣ်"
+                        else -> "ဥပုသ်"
                     }
                 )
                 LegendDot3D(
@@ -912,7 +976,10 @@ private fun CalendarMonthGridCard3D(
                         DisplayLanguage.MYANMAR_BILINGUAL -> "နေ့ထူး"
                         DisplayLanguage.PAO_ONLY -> "မွူးနီꩻထူꩻ"
                         DisplayLanguage.THAI -> "วันสำคัญ"
-                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Holiday"
+                        DisplayLanguage.MON -> "တ္ၚဲထၟိက်"
+                        DisplayLanguage.SHAN -> "ဝၼ်းၶိုၵ်ႉ"
+                        DisplayLanguage.KAREN -> "မုၢ်နံၤလီၤဆီ"
+                        else -> "Holiday"
                     }
                 )
             }
@@ -1128,7 +1195,8 @@ private fun SelectedDateNotesCard(
                         DisplayLanguage.MYANMAR_BILINGUAL -> "မှတ်စုထည့်ရန် ($selectedDate)"
                         DisplayLanguage.PAO_ONLY -> "သော့ꩻမှတ်စု ($selectedDate)"
                         DisplayLanguage.THAI -> "เพิ่มบันทึก ($selectedDate)"
-                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Add Note ($selectedDate)"
+                        DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "မှတ်စု ($selectedDate)"
+                        else -> "Add Note ($selectedDate)"
                     }
                 )
             },
@@ -1143,7 +1211,8 @@ private fun SelectedDateNotesCard(
                                     DisplayLanguage.MYANMAR_BILINGUAL -> "ခေါင်းစဉ်"
                                     DisplayLanguage.PAO_ONLY -> "ခေါင်ꩻစဲဉ်ႏ"
                                     DisplayLanguage.THAI -> "หัวข้อ"
-                                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Title"
+                                    DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "ခေါင်းစဉ်"
+                                    else -> "Title"
                                 }
                             )
                         },
@@ -1159,7 +1228,8 @@ private fun SelectedDateNotesCard(
                                     DisplayLanguage.MYANMAR_BILINGUAL -> "အကြောင်းအရာ"
                                     DisplayLanguage.PAO_ONLY -> "အကျောင်ꩻခရာႏ"
                                     DisplayLanguage.THAI -> "รายละเอียด"
-                                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Details"
+                                    DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "အကြောင်းအရာ"
+                                    else -> "Details"
                                 }
                             )
                         },
@@ -1180,7 +1250,8 @@ private fun SelectedDateNotesCard(
                             DisplayLanguage.MYANMAR_BILINGUAL -> "သိမ်းမည်"
                             DisplayLanguage.PAO_ONLY -> "သိမ်ꩻ"
                             DisplayLanguage.THAI -> "บันทึก"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Save"
+                            DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "သိမ်းဆည်းမည်"
+                            else -> "Save"
                         }
                     )
                 }
@@ -1227,7 +1298,8 @@ private fun SelectedDateNotesCard(
                             DisplayLanguage.PAO_ONLY -> "နမ်းတုဲင်မှတ်စု"
                             DisplayLanguage.THAI -> "บันทึกส่วนตัว"
                             DisplayLanguage.ENGLISH -> "Personal Notes"
-                            DisplayLanguage.PAO_BILINGUAL -> "နမ်းတုဲင်မှတ်စု (Notes)"
+                            DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "ကိုယ်ပိုင်မှတ်စုများ"
+                            else -> "နမ်းတုဲင်မှတ်စု (Notes)"
                         },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
@@ -1245,7 +1317,8 @@ private fun SelectedDateNotesCard(
                             DisplayLanguage.MYANMAR_BILINGUAL -> "ထည့်မည်"
                             DisplayLanguage.PAO_ONLY -> "သော့ꩻ"
                             DisplayLanguage.THAI -> "เพิ่ม"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Add Note"
+                            DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "ထည့်မည်"
+                            else -> "Add Note"
                         }
                     )
                 }
@@ -1258,7 +1331,8 @@ private fun SelectedDateNotesCard(
                         DisplayLanguage.MYANMAR_BILINGUAL -> "ဤနေ့အတွက် မှတ်စုမရှိသေးပါ။"
                         DisplayLanguage.PAO_ONLY -> "မွူးနီꩻယိုတာႏ မှတ်စုအဲဉ်ထဝ်းဒွိုန်း။"
                         DisplayLanguage.THAI -> "ยังไม่มีบันทึกสำหรับวันนี้"
-                        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "No notes saved for this date."
+                        DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "မှတ်စုမရှိသေးပါ။"
+                        else -> "No notes saved for this date."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

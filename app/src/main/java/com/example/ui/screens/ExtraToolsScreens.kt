@@ -206,10 +206,10 @@ fun PersonalNotesScreen(
             title = {
                 Text(
                     when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "မှတ်စုအသစ် ထည့်ရန်"
                         DisplayLanguage.PAO_ONLY -> "သော့ꩻမှတ်စုအသစ်"
                         DisplayLanguage.THAI -> "เพิ่มบันทึกใหม่"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Add Note"
+                        else -> "မှတ်စုအသစ် ထည့်ရန်"
                     }
                 )
             },
@@ -230,10 +230,10 @@ fun PersonalNotesScreen(
                         label = {
                             Text(
                                 when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> "ခေါင်းစဉ်"
                                     DisplayLanguage.PAO_ONLY -> "ခေါင်ꩻစဲဉ်ႏ"
                                     DisplayLanguage.THAI -> "หัวข้อ"
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Title"
+                                    else -> "ခေါင်းစဉ်"
                                 }
                             )
                         },
@@ -246,10 +246,10 @@ fun PersonalNotesScreen(
                         label = {
                             Text(
                                 when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> "အကြောင်းအရာ"
                                     DisplayLanguage.PAO_ONLY -> "အကျောင်ꩻခရာႏ"
                                     DisplayLanguage.THAI -> "รายละเอียด"
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Details"
+                                    else -> "အကြောင်းအရာ"
                                 }
                             )
                         },
@@ -267,10 +267,10 @@ fun PersonalNotesScreen(
                 }) {
                     Text(
                         when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "သိမ်းမည်"
                             DisplayLanguage.PAO_ONLY -> "သိမ်ꩻ"
                             DisplayLanguage.THAI -> "บันทึก"
                             DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Save"
+                            else -> "သိမ်းမည်"
                         }
                     )
                 }
@@ -294,11 +294,11 @@ fun PersonalNotesScreen(
         topBar = {
             SecondaryTopBar(
                 title = when (language) {
-                    DisplayLanguage.MYANMAR_BILINGUAL -> "ကိုယ်ပိုင်မှတ်စုများ"
                     DisplayLanguage.PAO_ONLY -> "နမ်းတုဲင်မှတ်စု"
                     DisplayLanguage.THAI -> "บันทึกส่วนตัว"
                     DisplayLanguage.ENGLISH -> "Personal Notes"
                     DisplayLanguage.PAO_BILINGUAL -> "နမ်းတုဲင်မှတ်စု (Notes)"
+                    else -> "ကိုယ်ပိုင်မှတ်စုများ"
                 },
                 onBack = onBack
             )
@@ -330,10 +330,10 @@ fun PersonalNotesScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "မှတ်စုများ မရှိသေးပါ — + ခလုတ်ကိုနှိပ်၍ ထည့်နိုင်ပါသည်။"
                             DisplayLanguage.PAO_ONLY -> "မှတ်စုအဲဉ်ထဝ်းဒွိုန်း — နျꩻ + ခလုတ်တဲင် သော့ꩻလꩻ။"
                             DisplayLanguage.THAI -> "ยังไม่มีบันทึก — แตะ + เพื่อเพิ่มบันทึก"
                             DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "No personal notes yet. Tap + to add a reminder."
+                            else -> "မှတ်စုများ မရှိသေးပါ — + ခလုတ်ကိုနှိပ်၍ ထည့်နိုင်ပါသည်။"
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -431,10 +431,10 @@ fun ThemeGalleryScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         SecondaryTopBar(
             title = when (language) {
-                DisplayLanguage.MYANMAR_BILINGUAL -> "Theme ပြောင်းရန်"
                 DisplayLanguage.PAO_ONLY -> "ပွိုင်ႏဖျင် Theme"
                 DisplayLanguage.THAI -> "ธีมและภาพพื้นหลัง"
                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Themes & Background"
+                else -> "Theme ပြောင်းရန်"
             },
             onBack = onBack
         )
@@ -489,9 +489,9 @@ fun ThemeGalleryScreen(
                             Text(
                                 text = when (language) {
                                     DisplayLanguage.THAI -> preferences.themeBackground.labelTh
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> preferences.themeBackground.labelMm
                                     DisplayLanguage.PAO_ONLY -> preferences.themeBackground.labelPao
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> preferences.themeBackground.labelEn
+                                    else -> preferences.themeBackground.labelMm
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = FullMoonGold
@@ -516,10 +516,10 @@ fun ThemeGalleryScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "ဖုန်းထဲမှ ပုံရွေးမည်"
                         DisplayLanguage.PAO_ONLY -> "လွိုက်ရွေꩻပုံႏ ဖုန်းကို"
                         DisplayLanguage.THAI -> "เลือกรูปภาพจากเครื่อง"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Choose Background Photo from Phone"
+                        else -> "ဖုန်းထဲမှ ပုံရွေးမည်"
                     }
                 )
             }
@@ -562,10 +562,10 @@ fun ThemeGalleryScreen(
                             Column(modifier = Modifier.align(Alignment.BottomStart)) {
                                 Text(
                                     text = when (language) {
-                                        DisplayLanguage.MYANMAR_BILINGUAL -> preset.labelMm
                                         DisplayLanguage.THAI -> preset.labelTh
                                         DisplayLanguage.ENGLISH -> preset.labelEn
                                         DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> preset.labelPao
+                                        else -> preset.labelMm
                                     },
                                     style = MaterialTheme.typography.titleSmall,
                                     color = Color.White,
@@ -588,6 +588,9 @@ fun ThemeGalleryScreen(
 fun themePresetBrush(preset: ThemeBackgroundPreset): Brush = when (preset) {
     ThemeBackgroundPreset.DEFAULT -> Brush.linearGradient(
         listOf(Color(0xFF1F4D36), Color(0xFF123022))
+    )
+    ThemeBackgroundPreset.CHARCOAL_EMERALD -> Brush.linearGradient(
+        listOf(Color(0xFF2E323A), Color(0xFF1A1D23))
     )
     ThemeBackgroundPreset.EMERALD_PEAK -> Brush.linearGradient(
         listOf(Color(0xFF0A6C42), Color(0xFF073A26))
@@ -642,10 +645,10 @@ fun AgeCalculatorScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         SecondaryTopBar(
             title = when (language) {
-                DisplayLanguage.MYANMAR_BILINGUAL -> "အသက်တွက်ချက်ခြင်း"
                 DisplayLanguage.PAO_ONLY -> "တွက်ချက်အသက်"
                 DisplayLanguage.THAI -> "คำนวณอายุ"
                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Age Calculator"
+                else -> "အသက်တွက်ချက်ခြင်း"
             },
             onBack = onBack
         )
@@ -671,10 +674,10 @@ fun AgeCalculatorScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Extruded3DText(
                             text = when (language) {
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "မွေးသက္ကရာဇ် ရွေးပါ"
                                 DisplayLanguage.PAO_ONLY -> "လွိုက်ရွေꩻမွူးနီꩻလွူး"
                                 DisplayLanguage.THAI -> "เลือกวันเดือนปีเกิด"
                                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Select Birth Date"
+                                else -> "မွေးသက္ကရာဇ် ရွေးပါ"
                             },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
@@ -707,10 +710,10 @@ fun AgeCalculatorScreen(
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Extruded3DText(
                                 text = when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> "အသက်: $y နှစ်၊ $m လ၊ $d ရက်"
                                     DisplayLanguage.THAI -> "อายุ: ${age.years} ปี ${age.months} เดือน ${age.days} วัน"
                                     DisplayLanguage.ENGLISH -> "Age: ${age.years} yrs, ${age.months} mos, ${age.days} days"
                                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "အသက်: $y နေင်ႏ၊ $m လာ၊ $d နီꩻ"
+                                    else -> "အသက်: $y နှစ်၊ $m လ၊ $d ရက်"
                                 },
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
@@ -764,10 +767,10 @@ fun AuspiciousTimesScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         SecondaryTopBar(
             title = when (language) {
-                DisplayLanguage.MYANMAR_BILINGUAL -> "မင်္ဂလာအချိန်များ"
                 DisplayLanguage.PAO_ONLY -> "မင်္ဂလာႏအခါႏ"
                 DisplayLanguage.THAI -> "ฤกษ์งามยามดี"
                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Auspicious Times"
+                else -> "မင်္ဂလာအချိန်များ"
             },
             onBack = onBack
         )
@@ -827,10 +830,10 @@ fun AuspiciousTimesScreen(
                                 )
                                 Text(
                                     text = when (language) {
-                                        DisplayLanguage.MYANMAR_BILINGUAL -> slot.labelMm
                                         DisplayLanguage.THAI -> slot.labelTh
                                         DisplayLanguage.ENGLISH -> slot.labelEn
                                         DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> slot.labelPao
+                                        else -> slot.labelMm
                                     },
                                     style = MaterialTheme.typography.bodyMedium
                                 )
@@ -880,10 +883,10 @@ fun ThetYaukScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         SecondaryTopBar(
             title = when (language) {
-                DisplayLanguage.MYANMAR_BILINGUAL -> "သက်ရောက်"
                 DisplayLanguage.PAO_ONLY -> "သက်ရောက်"
                 DisplayLanguage.THAI -> "ทักษา / ดวงชะตาตามอายุ"
                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Thet Yauk Astrology"
+                else -> "သက်ရောက်"
             },
             onBack = onBack
         )
@@ -900,10 +903,10 @@ fun ThetYaukScreen(
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "မွေးနံ ရွေးချယ်ပါ"
                             DisplayLanguage.PAO_ONLY -> "လွိုက်ရွေꩻမွူးနီꩻလွူး"
                             DisplayLanguage.THAI -> "เลือกวันเกิด"
                             DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Select Birth Weekday"
+                            else -> "မွေးနံ ရွေးချယ်ပါ"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
@@ -925,10 +928,10 @@ fun ThetYaukScreen(
 
                     Extruded3DText(
                         text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "အသက်: ${PaOCalendarEngine.formatDigits(age, numerals)}"
                             DisplayLanguage.THAI -> "อายุ: $age ปี"
                             DisplayLanguage.ENGLISH -> "Age: $age"
                             DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "အသက် / Age: ${PaOCalendarEngine.formatDigits(age, numerals)}"
+                            else -> "အသက်: ${PaOCalendarEngine.formatDigits(age, numerals)}"
                         },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
@@ -961,10 +964,10 @@ fun ThetYaukScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Extruded3DText(
                             text = when (language) {
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "${result.planetMm} သက်ရောက်"
                                 DisplayLanguage.THAI -> "พระเสวยอายุ: ${result.planetTh}"
                                 DisplayLanguage.ENGLISH -> "${result.planetEn} Cycle"
                                 DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "${result.planetPao} သက်ရောက်"
+                                else -> "${result.planetMm} သက်ရောက်"
                             },
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
@@ -975,19 +978,19 @@ fun ThetYaukScreen(
                     Text(
                         text = when (language) {
                             DisplayLanguage.THAI -> "ทิศประจำดวง: ${result.directionTh}"
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "${result.planetEn} • အရပ်မျက်နှာ: ${result.directionMm}"
                             DisplayLanguage.ENGLISH -> "${result.planetEn} • Direction: ${result.directionMm}"
                             DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "${result.planetEn} • Direction: ${result.directionPao}"
+                            else -> "${result.planetEn} • အရပ်မျက်နှာ: ${result.directionMm}"
                         },
                         style = MaterialTheme.typography.labelLarge
                     )
                     Text(
                         text = when (language) {
                             DisplayLanguage.PAO_ONLY -> result.outlookPao
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "${result.outlookMm}\n${result.outlookEn}"
                             DisplayLanguage.PAO_BILINGUAL -> "${result.outlookPao}\n${result.outlookEn}"
                             DisplayLanguage.THAI -> result.outlookTh
                             DisplayLanguage.ENGLISH -> result.outlookEn
+                            else -> "${result.outlookMm}\n${result.outlookEn}"
                         },
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -1008,10 +1011,10 @@ fun AboutAppScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         SecondaryTopBar(
             title = when (language) {
-                DisplayLanguage.MYANMAR_BILINGUAL -> "အကြောင်းအရာ"
                 DisplayLanguage.PAO_ONLY -> "အကျောင်ꩻခရာႏ"
                 DisplayLanguage.THAI -> "เกี่ยวกับแอป"
                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "About"
+                else -> "အကြောင်းအရာ"
             },
             onBack = onBack
         )
@@ -1094,10 +1097,10 @@ fun AboutAppScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "Pa'O Calendar Update (ဗားရှင်းအသစ်စစ်ရန်)"
                         DisplayLanguage.PAO_ONLY -> "Pa'O Calendar Update (စစ်ဆေꩻဗားသျှင်းအသစ်)"
                         DisplayLanguage.THAI -> "อัปเดต Pa'O Calendar"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O Calendar Update"
+                        else -> "Pa'O Calendar Update (ဗားရှင်းအသစ်စစ်ရန်)"
                     }
                 )
             }
@@ -1116,10 +1119,10 @@ fun AboutAppScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "ဖေ့ဘုတ်ပေါ် မျှဝေမည် (Facebook)"
                         DisplayLanguage.PAO_ONLY -> "မျှဝေဖေႏ ဖေ့ဘုတ်လောင်း (Facebook)"
                         DisplayLanguage.THAI -> "แชร์ไปยัง Facebook"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share on Facebook"
+                        else -> "ဖေ့ဘုတ်ပေါ် မျှဝေမည် (Facebook)"
                     }
                 )
             }
@@ -1134,10 +1137,10 @@ fun AboutAppScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "အခြား App သို့ ပို့မည် (Messenger / Chat)"
                         DisplayLanguage.PAO_ONLY -> "ပို့ဖေႏ ဒေါင်းလုဒ်လင့်ခ် (Messenger / Chat)"
                         DisplayLanguage.THAI -> "แชร์ลิงก์ให้เพื่อน (Messenger / Line)"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share Download Link (All Apps)"
+                        else -> "အခြား App သို့ ပို့မည် (Messenger / Chat)"
                     }
                 )
             }
@@ -1152,10 +1155,10 @@ fun AboutAppScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "လင့်ခ်ကူးယူမည် (Copy Link)"
                         DisplayLanguage.PAO_ONLY -> "ကူꩻယူႏလင့်ခ် (Copy Link)"
                         DisplayLanguage.THAI -> "คัดลอกลิงก์ดาวน์โหลด"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Copy Download Link"
+                        else -> "လင့်ခ်ကူးယူမည် (Copy Link)"
                     }
                 )
             }
@@ -1170,10 +1173,10 @@ fun AboutAppScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "APK ဖိုင်တိုက်ရိုက် ပို့မည် (Telegram / Bluetooth)"
                         DisplayLanguage.PAO_ONLY -> "ပို့ဖေႏ APK ဖိုင် (Telegram / Bluetooth)"
                         DisplayLanguage.THAI -> "ส่งไฟล์ APK โดยตรง (Telegram / Bluetooth)"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share APK File (Telegram / Bluetooth)"
+                        else -> "APK ဖိုင်တိုက်ရိုက် ပို့မည် (Telegram / Bluetooth)"
                     }
                 )
             }
@@ -1205,10 +1208,10 @@ fun AboutAppScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "Facebook မှ ဆက်သွယ်ရန်"
                         DisplayLanguage.PAO_ONLY -> "ဆက်သွယ်ႏ Facebook ကို"
                         DisplayLanguage.THAI -> "ติดต่อผ่าน Facebook"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Contact on Facebook"
+                        else -> "Facebook မှ ဆက်သွယ်ရန်"
                     }
                 )
             }

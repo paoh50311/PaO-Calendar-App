@@ -76,10 +76,10 @@ fun HolidaySearchDialog(
         title = {
             Text(
                 text = when (language) {
-                    DisplayLanguage.MYANMAR_BILINGUAL -> "ပွဲတော်နှင့် ဥပုသ်ရက် ရှာရန်"
                     DisplayLanguage.PAO_ONLY -> "ထိုမ်ႏမွူးနီꩻထူꩻတွမ်ႏ ဥပုသ်နီꩻ ($year)"
                     DisplayLanguage.THAI -> "ค้นหาวันสำคัญและวันพระ ($year)"
                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Search Holidays & Uposatha ($year)"
+                    else -> "ပွဲတော်နှင့် ဥပုသ်ရက် ရှာရန်"
                 }
             )
         },
@@ -92,10 +92,10 @@ fun HolidaySearchDialog(
                     placeholder = {
                         Text(
                             when (language) {
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "ရှာဖွေရန် (ဥပမာ - သင်္ကြန်၊ ပအိုဝ်း)"
                                 DisplayLanguage.PAO_ONLY -> "ထိုမ်ႏ (ဥပမာ - ပအိုဝ်ႏ၊ သင်္ကြန်)"
                                 DisplayLanguage.THAI -> "ค้นหา (เช่น สงกรานต์, วันเพ็ญ)"
                                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Search (e.g. Pa'O, Thingyan, Full Moon)"
+                                else -> "ရှာဖွေရန် (ဥပမာ - သင်္ကြန်၊ ပအိုဝ်း)"
                             }
                         )
                     },
@@ -143,10 +143,10 @@ fun HolidaySearchDialog(
             TextButton(onClick = onDismiss) {
                 Text(
                     when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "ပိတ်မည်"
                         DisplayLanguage.PAO_ONLY -> "ပေ့ꩻ"
                         DisplayLanguage.THAI -> "ปิด"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Close"
+                        else -> "ပိတ်မည်"
                     }
                 )
             }
@@ -192,10 +192,10 @@ fun UpcomingEventsQuickDialog(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "မကြာမီ ဥပုသ်နှင့် ပွဲတော်ရက်များ"
                         DisplayLanguage.PAO_ONLY -> "မွူးနီꩻထူꩻတွမ်ႏ ဥပုသ်နီꩻဖုံႏ"
                         DisplayLanguage.THAI -> "วันพระและวันสำคัญที่กำลังจะมาถึง"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Upcoming Sabbath & Holidays"
+                        else -> "မကြာမီ ဥပုသ်နှင့် ပွဲတော်ရက်များ"
                     }
                 )
             }
@@ -210,11 +210,11 @@ fun UpcomingEventsQuickDialog(
                 items(upcoming, key = { it.date }) { entry ->
                     val label = entry.holidays.firstOrNull()?.localizedTitleShort(language)
                         ?: when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "ဥပုသ်နေ့"
                             DisplayLanguage.PAO_ONLY -> "ဥပုသ်နီꩻ"
                             DisplayLanguage.THAI -> "วันพระ (อุโบสถ)"
                             DisplayLanguage.ENGLISH -> "Uposatha Sabbath"
                             DisplayLanguage.PAO_BILINGUAL -> "ဥပုသ်နီꩻ (Uposatha)"
+                            else -> "ဥပုသ်နေ့"
                         }
 
                     Surface(
@@ -258,10 +258,10 @@ fun UpcomingEventsQuickDialog(
             }) {
                 Text(
                     when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "သတိပေးချက် ပြင်ဆင်ရန်"
                         DisplayLanguage.PAO_ONLY -> "ပြင်ႏအသိပေးချက်"
                         DisplayLanguage.THAI -> "ตั้งค่าการแจ้งเตือน"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Alert Settings"
+                        else -> "သတိပေးချက် ပြင်ဆင်ရန်"
                     }
                 )
             }
@@ -270,10 +270,10 @@ fun UpcomingEventsQuickDialog(
             TextButton(onClick = onDismiss) {
                 Text(
                     when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "ပိတ်မည်"
                         DisplayLanguage.PAO_ONLY -> "ပေ့ꩻ"
                         DisplayLanguage.THAI -> "ปิด"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Close"
+                        else -> "ပိတ်မည်"
                     }
                 )
             }

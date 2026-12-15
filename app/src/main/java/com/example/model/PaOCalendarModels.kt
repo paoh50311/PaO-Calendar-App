@@ -12,13 +12,17 @@ enum class MoonPhase(val code: Int) {
 enum class DisplayLanguage(
     val shortLabel: String,
     val labelPao: String,
-    val labelEn: String
+    val labelEn: String,
+    val nativeName: String = labelEn
 ) {
-    MYANMAR_BILINGUAL("မြန်မာ", "မြန်မာဘာသာ", "Myanmar"),
-    PAO_ONLY("ပအိုဝ်ႏ", "ပအိုဝ်ႏဘာႏသာႏ", "Pa'O"),
-    THAI("ไทย", "ภาษาไทย (ထိုင်း)", "Thai"),
-    ENGLISH("EN", "English", "English"),
-    PAO_BILINGUAL("ပအိုဝ်ႏ+EN", "ပအိုဝ်ႏ + English", "Pa'O + English")
+    MYANMAR_BILINGUAL("မြန်မာ", "မြန်မာဘာသာ", "Myanmar", "မြန်မာ (Myanmar)"),
+    PAO_ONLY("ပအိုဝ်ႏ", "ပအိုဝ်ႏဘာႏသာႏ", "Pa'O", "ပအိုဝ်ႏ (Pa'O)"),
+    MON("မွန်", "ဘာသာမန် (မွန်)", "Mon", "မွန် (Mon)"),
+    SHAN("ရှမ်း", "လိၵ်ႈတႆး (ရှမ်း)", "Shan", "ရှမ်း (Shan)"),
+    KAREN("ကရင်", "ကညီကျိာ် (ကရင်)", "Sgaw Karen", "ကရင် (Sgaw Karen)"),
+    THAI("ไทย", "ภาษาไทย (ထိုင်း)", "Thai", "ไทย (Thai)"),
+    ENGLISH("EN", "English", "English", "English"),
+    PAO_BILINGUAL("ပအိုဝ်ႏ+EN", "ပအိုဝ်ႏ + English", "Pa'O + English", "ပအိုဝ်ႏ + English")
 }
 
 enum class NumeralStyle(val labelPao: String, val labelEn: String) {
@@ -39,6 +43,7 @@ enum class ThemeBackgroundPreset(
     val labelTh: String = labelEn
 ) {
     DEFAULT("မူလအရောင်ႏ", "မူလအရောင်", "Classic Parchment", "สีดั้งเดิม"),
+    CHARCOAL_EMERALD("မီးခိုးရောင်ႏ-လိတ်ချို", "မီးခိုးရောင် စာလုံးအစိမ်း", "Charcoal & Green", "เทาเข้ม-อักษรเขียว"),
     EMERALD_PEAK("ကောင်ရွေꩻချို", "တောင်တန်းစိမ်း", "Shan Emerald", "เขียวมรกต"),
     NIGHT_INDIGO("မွူးဟာခေ့ꩻ", "ညဉ့်နက်ပြာ", "Midnight Indigo", "ฟ้าครามยามค่ำ"),
     ROYAL_GOLD("ခံꩻရောင်ႏတင်ႏ", "ရွှေဝါရောင်", "Heritage Gold", "ทองอร่าม"),
@@ -66,6 +71,9 @@ data class PaOHoliday(
         DisplayLanguage.PAO_ONLY -> titlePao
         DisplayLanguage.PAO_BILINGUAL -> "$titlePao ($titleEn)"
         DisplayLanguage.MYANMAR_BILINGUAL -> "$titleMm ($titleEn)"
+        DisplayLanguage.MON -> "$titleMm ($titleEn)"
+        DisplayLanguage.SHAN -> "$titleMm ($titleEn)"
+        DisplayLanguage.KAREN -> "$titleMm ($titleEn)"
         DisplayLanguage.THAI -> titleTh.ifBlank { titleEn }
         DisplayLanguage.ENGLISH -> titleEn
     }
@@ -74,6 +82,9 @@ data class PaOHoliday(
         DisplayLanguage.PAO_ONLY -> titlePao
         DisplayLanguage.PAO_BILINGUAL -> "$titlePao • $titleEn"
         DisplayLanguage.MYANMAR_BILINGUAL -> titleMm
+        DisplayLanguage.MON -> titleMm
+        DisplayLanguage.SHAN -> titleMm
+        DisplayLanguage.KAREN -> titleMm
         DisplayLanguage.THAI -> titleTh.ifBlank { titleEn }
         DisplayLanguage.ENGLISH -> titleEn
     }
@@ -82,6 +93,7 @@ data class PaOHoliday(
         DisplayLanguage.PAO_ONLY -> descriptionPao
         DisplayLanguage.PAO_BILINGUAL -> "$descriptionPao\n$descriptionEn"
         DisplayLanguage.MYANMAR_BILINGUAL -> descriptionEn
+        DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> descriptionEn
         DisplayLanguage.THAI -> descriptionTh.ifBlank { descriptionEn }
         DisplayLanguage.ENGLISH -> descriptionEn
     }

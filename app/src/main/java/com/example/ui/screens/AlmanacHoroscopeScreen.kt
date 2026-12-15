@@ -24,18 +24,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Cake
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -84,6 +87,7 @@ fun AlmanacHoroscopeScreen(
     preferences: UserPreferences,
     onSelectSubTab: (Int) -> Unit,
     onOpenTool: (SecondaryDestination) -> Unit,
+    onOpenDrawer: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val language = preferences.language
@@ -91,10 +95,13 @@ fun AlmanacHoroscopeScreen(
     val monthlyList = remember { PaOAstrologyEngine.getMonthlyAlmanacList() }
 
     val tabTitles = when (language) {
-        DisplayLanguage.PAO_ONLY -> listOf("၁၂ လာ & နဂါး", "မွူးနီꩻဟဝ်/ကုဲင်", "တွက်ချက် & ဗေဒင်")
-        DisplayLanguage.MYANMAR_BILINGUAL -> listOf("၁၂ လာ / နဂါးလှည့်", "ရက်ရာဇာ / ပြဿဒါး", "တွက်ချက်မှု & ဗေဒင်")
-        DisplayLanguage.THAI -> listOf("12 เดือน & นาค", "วันดี / วันเสีย", "คำนวณ & พยากรณ์")
-        DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> listOf("12 Months & Nagahle", "Yatyaza / Pyathada", "Calculators")
+        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> listOf("မျူးထန်းခိန်း", "မျူးနီးဟဝ်/ကဲ့", "တွက်ချက်မှု")
+        DisplayLanguage.MYANMAR_BILINGUAL -> listOf("နေထွက်/နဂါးလှည့်", "ရက်ရာဇာ/ပြဿဒါး", "တွက်ချက်မှု")
+        DisplayLanguage.MON -> listOf("တ္ၚဲမံက်/နာဂ", "တ္ၚဲခိုဟ်/တ္ၚဲပရေံ", "ရိုဟ်လၟိဟ်")
+        DisplayLanguage.SHAN -> listOf("ဝၼ်းဢွၵ်ႇ/ၼၵႃး", "ဝၼ်းလီ/ဝၼ်းၸႃႉ", "တၢင်းၼပ်ႉ")
+        DisplayLanguage.KAREN -> listOf("မုၢ်ထီၣ်/နဂါး", "မုၢ်ဂ့ၤ/မုၢ်အၢ", "တၢ်ဒိးန့ၢ်")
+        DisplayLanguage.THAI -> listOf("ขึ้น-ตก & นาค", "วันดี-วันเสีย", "คำนวณ")
+        DisplayLanguage.ENGLISH -> listOf("Sunrise & Nagahle", "Auspicious Days", "Calculators")
     }
 
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -103,6 +110,39 @@ fun AlmanacHoroscopeScreen(
                 .fillMaxSize()
                 .widthIn(max = 760.dp)
         ) {
+            // Header matching Screenshot 7
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (onOpenDrawer != null) {
+                    IconButton(
+                        onClick = onOpenDrawer,
+                        modifier = Modifier.testTag("almanac_drawer_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Menu,
+                            contentDescription = "Menu",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
+                Text(
+                    text = when (language) {
+                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "အားရုဏ်းထင်း/ထန်းမျူးနီးဟဝ်/ကဲ့"
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "အားရုဏ်တက် / နေထွက် / နေ့ကောင်းရက်သာ"
+                        DisplayLanguage.THAI -> "รุ่งอรุณ / อาทิตย์ขึ้น / ฤกษ์มงคล"
+                        else -> "Sunrise, Sunset & Auspicious Days"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
             TabRow(
                 selectedTabIndex = selectedSubTab,
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -156,6 +196,16 @@ private fun MonthlySunAndNagahleList(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            // Subheader banner matching Screenshot 7
+            Text(
+                text = "မျူးနီးပေꩻ ဗလာ(ဒဲဉ်ကံ) မျူးနီးတန်ဗာ(ဝါးဆိုး)",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFF64B5F6),
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+            )
+        }
         items(items, key = { it.monthIndex }) { item ->
             val monthNo = PaOCalendarEngine.formatDigits(item.monthIndex, numerals)
             val dragon = PaOCalendarEngine.getDragonDirectionLabel(item.dragonDirection, language)
@@ -165,6 +215,7 @@ private fun MonthlySunAndNagahleList(
                 DisplayLanguage.THAI -> "${item.monthIndex}. ${item.nameTh}"
                 DisplayLanguage.ENGLISH -> "${item.monthIndex}. ${item.nameEn}"
                 DisplayLanguage.PAO_BILINGUAL -> "$monthNo. ${item.namePao} • ${item.nameEn}"
+                DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "$monthNo။ ${item.nameMm}"
             }
 
             Sculpted3DCard(
@@ -202,6 +253,9 @@ private fun MonthlySunAndNagahleList(
                                     DisplayLanguage.THAI -> "รุ่งอรุณ: ${item.dawnTime}  •  อาทิตย์ขึ้น: ${item.sunriseTime}"
                                     DisplayLanguage.ENGLISH -> "Dawn: ${item.dawnTime}  •  Sunrise: ${item.sunriseTime}"
                                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "အာရုဏ်ႏ: ${item.dawnTime}  •  မွူးထန်ႏ: ${item.sunriseTime}"
+                                    DisplayLanguage.MON -> "တ္ၚဲတိုန်: ${item.dawnTime}  •  တ္ၚဲမံက်: ${item.sunriseTime}"
+                                    DisplayLanguage.SHAN -> "ဝၼ်းဢွၵ်ႇ: ${item.dawnTime}  •  ဝၼ်းႁိူဝ်ႈ: ${item.sunriseTime}"
+                                    DisplayLanguage.KAREN -> "မုၢ်ထီၣ်: ${item.dawnTime}  •  မုၢ်ဖျါ: ${item.sunriseTime}"
                                 },
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -221,6 +275,9 @@ private fun MonthlySunAndNagahleList(
                                     DisplayLanguage.THAI -> "อาทิตย์ตก: ${item.sunsetTime}  •  พญานาคหันหัว: ${dragon.first}"
                                     DisplayLanguage.ENGLISH -> "Sunset: ${item.sunsetTime}  •  Dragon Head: ${dragon.second}"
                                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "မွူးပြွတ်: ${item.sunsetTime}  •  နဂါးကတူႏ: ${dragon.first}"
+                                    DisplayLanguage.MON -> "တ္ၚဲစှ်ေ: ${item.sunsetTime}  •  က္ဍိုပ်နာ်: ${dragon.first}"
+                                    DisplayLanguage.SHAN -> "ဝၼ်းတူၵ်း: ${item.sunsetTime}  •  ႁူဝ်ၼၵႃး: ${dragon.first}"
+                                    DisplayLanguage.KAREN -> "မုၢ်နုာ်: ${item.sunsetTime}  •  ခိၣ်နဂါး: ${dragon.first}"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -259,6 +316,36 @@ private fun MonthlyYatyazaPyathadaList(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item {
+            // Header matching Screenshot 6
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "မျူးနီးတွန်း / မျူးနီးပုတ်",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f),
+                    modifier = Modifier.padding(2.dp)
+                ) {
+                    Text(
+                        text = "2026 ▼",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF64B5F6),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+        }
         items(items, key = { it.monthIndex }) { item ->
             val monthNo = PaOCalendarEngine.formatDigits(item.monthIndex, numerals)
             val yatyazaStr = PaOAstrologyEngine.formatWeekdayShortComma(item.yatyazaWeekdays, language)
@@ -277,6 +364,7 @@ private fun MonthlyYatyazaPyathadaList(
                             DisplayLanguage.THAI -> "${item.monthIndex}. ${item.nameTh}"
                             DisplayLanguage.ENGLISH -> "${item.monthIndex}. ${item.nameEn}"
                             DisplayLanguage.PAO_BILINGUAL -> "$monthNo. ${item.namePao} (${item.nameEn})"
+                            DisplayLanguage.MON, DisplayLanguage.SHAN, DisplayLanguage.KAREN -> "$monthNo။ ${item.nameMm}"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -413,40 +501,166 @@ private fun CalculatorsAndToolsTab(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "ရက်ကွာခြားချက် တွက်ချက်ရန်"
-                        DisplayLanguage.PAO_ONLY -> "တွက်ချက်မွူးနီꩻ"
+                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "တွက်နှပ်ချာလာ/မျူးနီး"
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "ရက်စွဲကွာခြားချက် တွက်ချက်ခြင်း"
                         DisplayLanguage.THAI -> "คำนวณระยะห่างระหว่างวันที่"
-                        DisplayLanguage.ENGLISH -> "Date Difference Calculator"
-                        DisplayLanguage.PAO_BILINGUAL -> "တွက်ချက်မွူးနီꩻ (Date Difference)"
+                        else -> "Date Difference Calculator"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-                OutlinedButton(
-                    onClick = { pickingStart = true },
+                // Start Date Input Card
+                Text(
+                    text = when (language) {
+                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "စမျူးနီး (Start Date)"
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "စတင်မည့်ရက် (Start Date)"
+                        DisplayLanguage.THAI -> "วันเริ่มต้น (Start Date)"
+                        else -> "Start Date"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { pickingStart = true }
+                        .testTag("calc_start_date_picker")
                 ) {
-                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    val startPrefix = if (language == DisplayLanguage.THAI) "เริ่มต้น" else "Start"
-                    Text("$startPrefix: ${startDate.format(formatter)}")
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CalendarMonth,
+                            contentDescription = null,
+                            tint = Color(0xFF64B5F6),
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        val startDayStr = PaOCalendarEngine.formatDigits(startDate.dayOfMonth, numerals)
+                        val startMonthStr = startDate.monthValue.toString()
+                        val startYearStr = PaOCalendarEngine.formatDigits(startDate.year, numerals)
+                        Text(
+                            text = "$startDayStr $startMonthStr-${startDate.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH))}",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = { pickingStart = false },
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // End Date Input Card
+                Text(
+                    text = when (language) {
+                        DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ဗမျူးနီး (End Date)"
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "ပြီးဆုံးမည့်ရက် (End Date)"
+                        DisplayLanguage.THAI -> "วันสิ้นสุด (End Date)"
+                        else -> "End Date"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { pickingStart = false }
+                        .testTag("calc_end_date_picker")
                 ) {
-                    Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    val endPrefix = if (language == DisplayLanguage.THAI) "สิ้นสุด" else "End"
-                    Text("$endPrefix: ${endDate.format(formatter)}")
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CalendarMonth,
+                            contentDescription = null,
+                            tint = Color(0xFF64B5F6),
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        val endDayStr = PaOCalendarEngine.formatDigits(endDate.dayOfMonth, numerals)
+                        val endMonthStr = endDate.monthValue.toString()
+                        val endYearStr = PaOCalendarEngine.formatDigits(endDate.year, numerals)
+                        Text(
+                            text = "$endDayStr $endMonthStr-${endDate.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH))}",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Action Buttons matching Screenshot 5: [Reset] and [Calculate]
+                var calculated by remember { mutableStateOf(true) }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            startDate = LocalDate.now()
+                            endDate = LocalDate.now()
+                            calculated = true
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("calc_reset_button")
+                    ) {
+                        Text(
+                            text = when (language) {
+                                DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ပြန်ယင်းအစ"
+                                DisplayLanguage.MYANMAR_BILINGUAL -> "မူလအတိုင်း"
+                                DisplayLanguage.THAI -> "รีเซ็ต"
+                                else -> "Reset"
+                            },
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+
+                    Button(
+                        onClick = { calculated = true },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF1E88E5),
+                            contentColor = Color.White
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("calc_execute_button")
+                    ) {
+                        Text(
+                            text = when (language) {
+                                DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "တွက်နှပ်"
+                                DisplayLanguage.MYANMAR_BILINGUAL -> "တွက်ချက်မည်"
+                                DisplayLanguage.THAI -> "คำนวณ"
+                                else -> "Calculate"
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -468,6 +682,9 @@ private fun CalculatorsAndToolsTab(
                                 DisplayLanguage.THAI -> "${diff.years} ปี ${diff.months} เดือน ${diff.days} วัน"
                                 DisplayLanguage.ENGLISH -> "${diff.years} yrs, ${diff.months} mos, ${diff.days} days"
                                 DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "$y နေင်ႏ၊ $m လာ၊ $d နီꩻ"
+                                DisplayLanguage.MON -> "$y သၞာံ၊ $m ဂိတု၊ $d တ္ၚဲ"
+                                DisplayLanguage.SHAN -> "$y ပီ၊ $m လိူၼ်၊ $d ဝၼ်း"
+                                DisplayLanguage.KAREN -> "$y နံၣ်၊ $m လါ၊ $d သီ"
                             },
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
@@ -502,6 +719,9 @@ private fun CalculatorsAndToolsTab(
                         DisplayLanguage.THAI -> "เครื่องมือโหราศาสตร์และคำนวณ"
                         DisplayLanguage.ENGLISH -> "Astrology & Utility Tools"
                         DisplayLanguage.PAO_BILINGUAL -> "ဗေဒင်တွမ်ႏ အထူꩻတွက်ချက်မူ"
+                        DisplayLanguage.MON -> "ဗေဒင် ကေုာံ အစဳအရေင်ဂမၠိုင်"
+                        DisplayLanguage.SHAN -> "ႁေႃရႃႇသီႇ လႄႈ လွင်ႈၼပ်ႉသွၼ်ႇ"
+                        DisplayLanguage.KAREN -> "တၢ်ဆိကမိၣ် ဒီး တၢ်တွက်နီၣ်"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
@@ -518,6 +738,9 @@ private fun CalculatorsAndToolsTab(
                         DisplayLanguage.THAI -> "แปลงวันที่"
                         DisplayLanguage.ENGLISH -> "Date Converter"
                         DisplayLanguage.PAO_BILINGUAL -> "ပြောင်ꩻနီꩻ (Date Converter)"
+                        DisplayLanguage.MON -> "သၠာဲစၠောအ်စၟတ်တ္ၚဲ"
+                        DisplayLanguage.SHAN -> "လႅၵ်ႈလၢႆႈဝၼ်းထိ"
+                        DisplayLanguage.KAREN -> "ဆီတလဲ မုၢ်နံၤမုၢ်သီ"
                     },
                     subtitle = when (language) {
                         DisplayLanguage.THAI -> "สากล ↔ จันทรคติปะโอ"
@@ -535,6 +758,9 @@ private fun CalculatorsAndToolsTab(
                         DisplayLanguage.THAI -> "คำนวณอายุ"
                         DisplayLanguage.ENGLISH -> "Age Calculator"
                         DisplayLanguage.PAO_BILINGUAL -> "တွက်ချက်အသက် (Age Calculator)"
+                        DisplayLanguage.MON -> "ရိုဟ်လၟိဟ်အာယုက်"
+                        DisplayLanguage.SHAN -> "ၼပ်ႉသွၼ်ႇဢႃႇယု"
+                        DisplayLanguage.KAREN -> "တွက်နီၣ်သး"
                     },
                     subtitle = when (language) {
                         DisplayLanguage.THAI -> "อายุที่แท้จริง วันเกิด และวันครบรอบถัดไป"
@@ -552,6 +778,9 @@ private fun CalculatorsAndToolsTab(
                         DisplayLanguage.THAI -> "ฤกษ์งามยามดี"
                         DisplayLanguage.ENGLISH -> "Auspicious Times"
                         DisplayLanguage.PAO_BILINGUAL -> "မင်္ဂလာႏအခါႏ (Auspicious Times)"
+                        DisplayLanguage.MON -> "အခါမင်္ဂလ"
+                        DisplayLanguage.SHAN -> "ၶၢဝ်းယၢမ်းမင်ႇၵလႃႇ"
+                        DisplayLanguage.KAREN -> "တၢ်ဆၢကတီၢ်မင်္ဂလာ"
                     },
                     subtitle = when (language) {
                         DisplayLanguage.THAI -> "ช่วงเวลาเป็นมงคลประจำวันเกิดทั้ง 7 วัน"
@@ -569,6 +798,9 @@ private fun CalculatorsAndToolsTab(
                         DisplayLanguage.THAI -> "ทักษา / ดวงชะตาตามอายุ"
                         DisplayLanguage.ENGLISH -> "Thet Yauk Astrology"
                         DisplayLanguage.PAO_BILINGUAL -> "သက်ရောက် (Thet Yauk)"
+                        DisplayLanguage.MON -> "ဗေဒင်အာယုက်"
+                        DisplayLanguage.SHAN -> "ၼပ်ႉသွၼ်ႇသၢၵ်ႈယွၵ်ႈ"
+                        DisplayLanguage.KAREN -> "တၢ်ဟးထီၣ်သး"
                     },
                     subtitle = when (language) {
                         DisplayLanguage.THAI -> "ตรวจดวงชะตาประจำปีแบบ 8 เรือน"

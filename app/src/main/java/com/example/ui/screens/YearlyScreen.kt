@@ -108,10 +108,10 @@ fun YearlyScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Extruded3DText(
                         text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "နှစ်စဉ် ပြက္ခဒိန် • $yearStr"
                             DisplayLanguage.THAI -> "ปฏิทินรายปี • $year"
                             DisplayLanguage.ENGLISH -> "Yearly Calendar • $year"
                             DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "တနေင်ႏလုမ်း ပြက္ခဒိန် • $yearStr"
+                            else -> "နှစ်စဉ် ပြက္ခဒိန် • $yearStr"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -121,10 +121,10 @@ fun YearlyScreen(
                     val myEnd = PaOCalendarEngine.formatDigits(endLunarYear, numerals)
                     Text(
                         text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာသက္ကရာဇ် $myStart – $myEnd"
                             DisplayLanguage.THAI -> "จ.ศ. $startLunarYear – $endLunarYear"
                             DisplayLanguage.ENGLISH -> "Myanmar Era $startLunarYear – $endLunarYear"
                             DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "နေင်ႏ $myStart – $myEnd ဗာႏ"
+                            else -> "မြန်မာသက္ကရာဇ် $myStart – $myEnd"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,

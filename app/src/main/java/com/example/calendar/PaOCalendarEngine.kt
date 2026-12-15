@@ -250,6 +250,60 @@ object PaOCalendarEngine {
                     else -> "เดือน ๔"
                 }
             }
+            DisplayLanguage.MON -> when {
+                isFirstWaso -> "အာသာတ်ကိုပ်"
+                isSecondWaso -> "ဒုတိယအာသာတ်"
+                else -> when (monthIndex) {
+                    1 -> "စဲတ်"
+                    2 -> "ပသာ်"
+                    3 -> "ဇှ်ေ"
+                    4 -> "အာသာတ်"
+                    5 -> "သ္ဍေဝ်"
+                    6 -> "ဘတ်"
+                    7 -> "ဝဟ်"
+                    8 -> "ဂမ်ဟ်"
+                    9 -> "မြေက္ကသဵု"
+                    10 -> "ပုဟ်"
+                    11 -> "မာ်"
+                    else -> "ဖဝ်ရဂိုန်"
+                }
+            }
+            DisplayLanguage.SHAN -> when {
+                isFirstWaso -> "လိူၼ်ပႅတ်ႇမႂ်ႇ"
+                isSecondWaso -> "လိူၼ်ပႅတ်ႇသွင်"
+                else -> when (monthIndex) {
+                    1 -> "လိူၼ်ႁႃႈ"
+                    2 -> "လိူၼ်ႁူၵ်း"
+                    3 -> "လိူၼ်ၸဵတ်း"
+                    4 -> "လိူၼ်ပႅတ်ႇ"
+                    5 -> "လိူၼ်ၵဝ်ႈ"
+                    6 -> "လိူၼ်သိပ်း"
+                    7 -> "လိူၼ်သိပ်းဢဵတ်း"
+                    8 -> "လိူၼ်သိပ်းသွင်"
+                    9 -> "လိူၼ်ၸဵင်"
+                    10 -> "လိူၼ်ၵမ်"
+                    11 -> "လိူၼ်သၢမ်"
+                    else -> "လိူၼ်သီႇ"
+                }
+            }
+            DisplayLanguage.KAREN -> when {
+                isFirstWaso -> "လါဃိးအဆိ"
+                isSecondWaso -> "လါဃိးခံဘျီ"
+                else -> when (monthIndex) {
+                    1 -> "လါချံ"
+                    2 -> "လါဒ့ၣ်"
+                    3 -> "လါနွံ"
+                    4 -> "လါဃိး"
+                    5 -> "လါခူ"
+                    6 -> "လါဆဲး"
+                    7 -> "လါလဲ"
+                    8 -> "လါဟီၣ်"
+                    9 -> "လါနိ"
+                    10 -> "လါသလ့ၤ"
+                    11 -> "လါထီသလါ"
+                    else -> "လါဖူး"
+                }
+            }
             DisplayLanguage.ENGLISH -> when {
                 isFirstWaso -> "1st Waso"
                 isSecondWaso -> "2nd Waso"
@@ -323,6 +377,33 @@ object PaOCalendarEngine {
                 6 -> "သောကြာနေ့"
                 else -> "စနေနေ့"
             }
+            DisplayLanguage.MON -> when (weekday) {
+                1 -> "တ္ၚဲအဒိုက်"
+                2 -> "တ္ၚဲစန်"
+                3 -> "တ္ၚဲအၚါ"
+                4 -> "တ္ၚဲဗုဒ္ဓဝါ"
+                5 -> "တ္ၚဲဗြဴဗတိ"
+                6 -> "တ္ၚဲသိုက်"
+                else -> "တ္ၚဲသ္ၚိသဝ်"
+            }
+            DisplayLanguage.SHAN -> when (weekday) {
+                1 -> "ဝၼ်းဢႃးတိတ်ႉ"
+                2 -> "ဝၼ်းၸၼ်"
+                3 -> "ဝၼ်းဢင်းၵၢၼ်း"
+                4 -> "ဝၼ်းပုတ်ႉ"
+                5 -> "ဝၼ်းၽတ်း"
+                6 -> "ဝၼ်းသုၵ်ႉ"
+                else -> "ဝၼ်းသဝ်"
+            }
+            DisplayLanguage.KAREN -> when (weekday) {
+                1 -> "မုၢ်ဒဲး"
+                2 -> "မုၢ်ဆါ"
+                3 -> "မုၢ်ယူာ်"
+                4 -> "မုၢ်ပျဲၤ"
+                5 -> "မုၢ်လ့ၤဧိၤ"
+                6 -> "မုၢ်ဖီဖျါ"
+                else -> "မုၢ်ဘူၣ်"
+            }
             DisplayLanguage.THAI -> when (weekday) {
                 1 -> "วันอาทิตย์"
                 2 -> "วันจันทร์"
@@ -356,6 +437,9 @@ object PaOCalendarEngine {
     fun getWeekdayShort(sundayBasedIndex: Int, language: DisplayLanguage): String {
         return when (language) {
             DisplayLanguage.MYANMAR_BILINGUAL -> listOf("နွေ", "လာ", "ဂါ", "ဟူး", "တေး", "ကြာ", "နေ")[sundayBasedIndex]
+            DisplayLanguage.MON -> listOf("ဒိုက်", "စန်", "အၚါ", "ဝါ", "ဗတိ", "သိုက်", "သဝ်")[sundayBasedIndex]
+            DisplayLanguage.SHAN -> listOf("တိတ်ႉ", "ၸၼ်", "ၵၢၼ်း", "ပုတ်ႉ", "ၽတ်း", "သုၵ်ႉ", "သဝ်")[sundayBasedIndex]
+            DisplayLanguage.KAREN -> listOf("ဒဲး", "ဆါ", "ယူာ်", "ပျဲၤ", "လ့ၤ", "ဖျါ", "ဘူၣ်")[sundayBasedIndex]
             DisplayLanguage.THAI -> listOf("อา", "จ", "อ", "พ", "พฤ", "ศ", "ส")[sundayBasedIndex]
             DisplayLanguage.ENGLISH -> listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")[sundayBasedIndex]
             DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> listOf("နွေႏ", "လာႏ", "ဂါႏ", "ဟူꩻ", "တေꩻ", "ကျာႏ", "နေႏ")[sundayBasedIndex]
@@ -369,6 +453,24 @@ object PaOCalendarEngine {
                 MoonPhase.FULL_MOON -> "လပြည့်"
                 MoonPhase.WANING -> "လဆုတ်"
                 MoonPhase.NEW_MOON -> "လကွယ်"
+            }
+            DisplayLanguage.MON -> when (phase) {
+                MoonPhase.WAXING -> "မံက်"
+                MoonPhase.FULL_MOON -> "ဂိတုပေင်"
+                MoonPhase.WANING -> "စွေက်"
+                MoonPhase.NEW_MOON -> "ဂိတုအိုတ်"
+            }
+            DisplayLanguage.SHAN -> when (phase) {
+                MoonPhase.WAXING -> "လိူၼ်မႂ်ႇ"
+                MoonPhase.FULL_MOON -> "လိူၼ်မူၼ်း"
+                MoonPhase.WANING -> "လိူၼ်လွင်ႈ"
+                MoonPhase.NEW_MOON -> "လိူၼ်လပ်း"
+            }
+            DisplayLanguage.KAREN -> when (phase) {
+                MoonPhase.WAXING -> "လါထီၣ်"
+                MoonPhase.FULL_MOON -> "လါပှဲၤ"
+                MoonPhase.WANING -> "လါဟံး"
+                MoonPhase.NEW_MOON -> "လါတုၤ"
             }
             DisplayLanguage.THAI -> when (phase) {
                 MoonPhase.WAXING -> "ขึ้น"
@@ -398,6 +500,24 @@ object PaOCalendarEngine {
                 MoonPhase.FULL_MOON -> "ပြည့်"
                 MoonPhase.WANING -> "ဆုတ်"
                 MoonPhase.NEW_MOON -> "ကွယ်"
+            }
+            DisplayLanguage.MON -> when (phase) {
+                MoonPhase.WAXING -> "မံက်"
+                MoonPhase.FULL_MOON -> "ပေင်"
+                MoonPhase.WANING -> "စွေက်"
+                MoonPhase.NEW_MOON -> "အိုတ်"
+            }
+            DisplayLanguage.SHAN -> when (phase) {
+                MoonPhase.WAXING -> "မႂ်ႇ"
+                MoonPhase.FULL_MOON -> "မူၼ်း"
+                MoonPhase.WANING -> "လွင်ႈ"
+                MoonPhase.NEW_MOON -> "လပ်း"
+            }
+            DisplayLanguage.KAREN -> when (phase) {
+                MoonPhase.WAXING -> "ထီၣ်"
+                MoonPhase.FULL_MOON -> "ပှဲၤ"
+                MoonPhase.WANING -> "ဟံး"
+                MoonPhase.NEW_MOON -> "တုၤ"
             }
             DisplayLanguage.THAI -> when (phase) {
                 MoonPhase.WAXING -> "ขึ้น"
@@ -435,6 +555,18 @@ object PaOCalendarEngine {
                 MoonPhase.FULL_MOON, MoonPhase.NEW_MOON -> "$yearStr ခုနှစ်၊ $monthStr${phaseStr}နေ့"
                 else -> "$yearStr ခုနှစ်၊ $monthStr$phaseStr $dayStr ရက်"
             }
+            DisplayLanguage.MON -> when (lunar.moonPhase) {
+                MoonPhase.FULL_MOON, MoonPhase.NEW_MOON -> "သက္ကရာဇ် $yearStr • $monthStr $phaseStr"
+                else -> "သက္ကရာဇ် $yearStr • $monthStr $phaseStr $dayStr"
+            }
+            DisplayLanguage.SHAN -> when (lunar.moonPhase) {
+                MoonPhase.FULL_MOON, MoonPhase.NEW_MOON -> "ပီ $yearStr • $monthStr $phaseStr"
+                else -> "ပီ $yearStr • $monthStr $phaseStr $dayStr ဝၼ်း"
+            }
+            DisplayLanguage.KAREN -> when (lunar.moonPhase) {
+                MoonPhase.FULL_MOON, MoonPhase.NEW_MOON -> "နံၣ် $yearStr • $monthStr $phaseStr"
+                else -> "နံၣ် $yearStr • $monthStr $phaseStr $dayStr သီ"
+            }
             DisplayLanguage.THAI -> when (lunar.moonPhase) {
                 MoonPhase.FULL_MOON -> "จ.ศ. $yearStr • $monthStr วันเพ็ญ ๑๕ ค่ำ"
                 MoonPhase.NEW_MOON -> "จ.ศ. $yearStr • $monthStr วันดับ ๑๕ ค่ำ"
@@ -465,24 +597,36 @@ object PaOCalendarEngine {
     fun getDragonDirectionLabel(direction: Int, language: DisplayLanguage): Pair<String, String> = when (direction) {
         0 -> when (language) {
             DisplayLanguage.MYANMAR_BILINGUAL -> "အနောက်" to "West"
+            DisplayLanguage.MON -> "သွဝ်ပလိုတ်" to "West"
+            DisplayLanguage.SHAN -> "ၽၢႆႇတူၵ်း" to "West"
+            DisplayLanguage.KAREN -> "မုၢ်နုာ်" to "West"
             DisplayLanguage.THAI -> "ตะวันตก" to "West"
             DisplayLanguage.ENGLISH -> "West" to "West"
             else -> "တွို့ꩻ" to "West"
         }
         1 -> when (language) {
             DisplayLanguage.MYANMAR_BILINGUAL -> "မြောက်" to "North"
+            DisplayLanguage.MON -> "သွဝ်သၟဝ်ကျာ" to "North"
+            DisplayLanguage.SHAN -> "ၽၢႆႇႁွင်ႇ" to "North"
+            DisplayLanguage.KAREN -> "ကလံၤထံး" to "North"
             DisplayLanguage.THAI -> "เหนือ" to "North"
             DisplayLanguage.ENGLISH -> "North" to "North"
             else -> "ထင်ꩻ" to "North"
         }
         2 -> when (language) {
             DisplayLanguage.MYANMAR_BILINGUAL -> "အရှေ့" to "East"
+            DisplayLanguage.MON -> "သွဝ်ဗမံက်" to "East"
+            DisplayLanguage.SHAN -> "ၽၢႆႇဢွၵ်ႇ" to "East"
+            DisplayLanguage.KAREN -> "မုၢ်ထီၣ်" to "East"
             DisplayLanguage.THAI -> "ตะวันออก" to "East"
             DisplayLanguage.ENGLISH -> "East" to "East"
             else -> "ကွဉ်ႏ" to "East"
         }
         else -> when (language) {
             DisplayLanguage.MYANMAR_BILINGUAL -> "တောင်" to "South"
+            DisplayLanguage.MON -> "သွဝ်သၠုင်ကျာ" to "South"
+            DisplayLanguage.SHAN -> "ၽၢႆႇၸၢၼ်း" to "South"
+            DisplayLanguage.KAREN -> "ကလံၤစိး" to "South"
             DisplayLanguage.THAI -> "ใต้" to "South"
             DisplayLanguage.ENGLISH -> "South" to "South"
             else -> "နဝ်" to "South"

@@ -56,9 +56,9 @@ fun MonthYearPickerDialog(
             Text(
                 text = when (language) {
                     DisplayLanguage.PAO_ONLY -> "လွိုက်ရွေꩻ နေင်ႏတွမ်ႏလာ"
-                    DisplayLanguage.MYANMAR_BILINGUAL -> "နှစ်နှင့် လ ရွေးချယ်ရန်"
                     DisplayLanguage.THAI -> "เลือกปีและเดือน"
                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Select Year & Month"
+                    else -> "နှစ်နှင့် လ ရွေးချယ်ရန်"
                 },
                 style = MaterialTheme.typography.titleLarge
             )
@@ -139,9 +139,9 @@ fun MonthYearPickerDialog(
                     Text(
                         when (language) {
                             DisplayLanguage.PAO_ONLY -> "ဟန်ႏနီꩻ"
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "ယနေ့"
                             DisplayLanguage.THAI -> "วันนี้"
                             DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Today"
+                            else -> "ယနေ့"
                         }
                     )
                 }
@@ -154,9 +154,9 @@ fun MonthYearPickerDialog(
                 Text(
                     when (language) {
                         DisplayLanguage.PAO_ONLY -> "ပေ့ꩻ"
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "ပိတ်မည်"
                         DisplayLanguage.THAI -> "ปิด"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Close"
+                        else -> "ပိတ်မည်"
                     }
                 )
             }

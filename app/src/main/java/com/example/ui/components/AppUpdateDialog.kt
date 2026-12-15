@@ -83,12 +83,12 @@ fun AppUpdateDialog(
         },
         title = {
             Text(
-                text = when (language) {
-                    DisplayLanguage.MYANMAR_BILINGUAL -> "Pa'O Calendar Update"
-                    DisplayLanguage.PAO_ONLY -> "Pa'O Calendar Update (ဗားသျှင်းအသစ်)"
-                    DisplayLanguage.THAI -> "อัปเดต Pa'O Calendar"
-                    DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O Calendar Update"
-                },
+                    text = when (language) {
+                        DisplayLanguage.MYANMAR_BILINGUAL -> "Pa'O Calendar Update"
+                        DisplayLanguage.PAO_ONLY -> "Pa'O Calendar Update (ဗားသျှင်းအသစ်)"
+                        DisplayLanguage.THAI -> "อัปเดต Pa'O Calendar"
+                        else -> "Pa'O Calendar Update"
+                    },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -113,7 +113,7 @@ fun AppUpdateDialog(
                                 "ယိုခါဗားသျှင်း: v${BuildConfig.VERSION_NAME} (Build #${BuildConfig.APP_BUILD_NUMBER})"
                             DisplayLanguage.THAI ->
                                 "เวอร์ชันปัจจุบัน: v${BuildConfig.VERSION_NAME} (Build #${BuildConfig.APP_BUILD_NUMBER})"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL ->
+                            else ->
                                 "Current Version: v${BuildConfig.VERSION_NAME} (Build #${BuildConfig.APP_BUILD_NUMBER})"
                         },
                         style = MaterialTheme.typography.labelMedium,
@@ -136,10 +136,10 @@ fun AppUpdateDialog(
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
                                 text = when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> "ဗားရှင်းအသစ် စစ်ဆေးနေပါသည်..."
                                     DisplayLanguage.PAO_ONLY -> "အဝ်ႏစစ်ဆေꩻ ဗားသျှင်းအသစ်..."
                                     DisplayLanguage.THAI -> "กำลังตรวจสอบเวอร์ชันใหม่..."
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Checking for updates..."
+                                    else -> "ဗားရှင်းအသစ် စစ်ဆေးနေပါသည်..."
                                 },
                                 style = MaterialTheme.typography.bodyMedium
                             )
@@ -149,10 +149,10 @@ fun AppUpdateDialog(
                     is UpdateCheckResult.UpdateAvailable -> {
                         Text(
                             text = when (language) {
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "ဗားရှင်းအသစ် ထွက်ရှိနေပါပြီ!"
                                 DisplayLanguage.PAO_ONLY -> "ဗားသျှင်းအသစ် ထန်ႏလွဉ်လဲဉ်း!"
                                 DisplayLanguage.THAI -> "มีเวอร์ชันใหม่พร้อมให้ดาวน์โหลดแล้ว!"
                                 DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "A new update is available!"
+                                else -> "ဗားရှင်းအသစ် ထွက်ရှိနေပါပြီ!"
                             },
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
@@ -201,10 +201,10 @@ fun AppUpdateDialog(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> "Update ဒေါင်းလုဒ်ဆွဲမည် (APK)"
                                     DisplayLanguage.PAO_ONLY -> "ဒေါင်းလုဒ်ဆွဲ Update (APK)"
                                     DisplayLanguage.THAI -> "ดาวน์โหลดอัปเดต (APK)"
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Download Update (APK)"
+                                    else -> "Update ဒေါင်းလုဒ်ဆွဲမည် (APK)"
                                 }
                             )
                         }
@@ -220,10 +220,10 @@ fun AppUpdateDialog(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> "Release စာမျက်နှာ ဖွင့်ကြည့်မည်"
                                     DisplayLanguage.PAO_ONLY -> "ဗွောင်ထွား Release လိတ်မဲ့ငါ"
                                     DisplayLanguage.THAI -> "เปิดหน้าดาวน์โหลด Release"
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Open Release Page"
+                                    else -> "Release စာမျက်နှာ ဖွင့်ကြည့်မည်"
                                 }
                             )
                         }
@@ -241,14 +241,14 @@ fun AppUpdateDialog(
                             )
                             Text(
                                 text = when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL ->
-                                        "နောက်ဆုံးထွက်ဗားရှင်း (${state.latestTag}) ကို အသုံးပြုနေပါသည်။"
                                     DisplayLanguage.PAO_ONLY ->
                                         "အဝ်ႏသုံꩻဒျာႏ ဗားသျှင်းအသစ်သွတ်ꩻ (${state.latestTag}) သွူ။"
                                     DisplayLanguage.THAI ->
                                         "คุณกำลังใช้งานเวอร์ชันล่าสุดอยู่แล้ว (${state.latestTag})"
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL ->
                                         "You are already on the latest version (${state.latestTag})."
+                                    else ->
+                                        "နောက်ဆုံးထွက်ဗားရှင်း (${state.latestTag}) ကို အသုံးပြုနေပါသည်။"
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium
@@ -266,10 +266,10 @@ fun AppUpdateDialog(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> "Release စာမျက်နှာ ဖွင့်ကြည့်မည်"
                                     DisplayLanguage.PAO_ONLY -> "ဗွောင်ထွား Release လိတ်မဲ့ငါ"
                                     DisplayLanguage.THAI -> "เปิดหน้าดาวน์โหลด"
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Open Release Page"
+                                    else -> "Release စာမျက်နှာ ဖွင့်ကြည့်မည်"
                                 }
                             )
                         }
@@ -287,14 +287,14 @@ fun AppUpdateDialog(
                             )
                             Text(
                                 text = when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL ->
-                                        "အင်တာနက်ချိတ်ဆက်မှု စစ်ဆေး၍မရပါ။ ဘရောက်ဇာမှ တိုက်ရိုက်စစ်ဆေး/ဒေါင်းလုဒ်ဆွဲနိုင်ပါသည်။"
                                     DisplayLanguage.PAO_ONLY ->
                                         "စစ်ဆေꩻအင်တာနက်လꩻတဝ်း။ ဗွောင်ဘရောက်ဇာကို ဒေါင်းလုဒ်ဆွဲနွောင်ꩻဒျာႏ။"
                                     DisplayLanguage.THAI ->
                                         "ไม่สามารถตรวจสอบอัปเดตได้ กรุณาตรวจสอบอินเทอร์เน็ต หรือเปิดหน้าดาวน์โหลดในเบราว์เซอร์"
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL ->
                                         "Could not check automatically. Check your connection or open the download page directly."
+                                    else ->
+                                        "အင်တာနက်ချိတ်ဆက်မှု စစ်ဆေး၍မရပါ။ ဘရောက်ဇာမှ တိုက်ရိုက်စစ်ဆေး/ဒေါင်းလုဒ်ဆွဲနိုင်ပါသည်။"
                                 },
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -311,10 +311,10 @@ fun AppUpdateDialog(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> "ဘရောက်ဇာမှ Update ကြည့်မည်"
                                     DisplayLanguage.PAO_ONLY -> "ထွား Update ဘရောက်ဇာကို"
                                     DisplayLanguage.THAI -> "เปิดหน้าอัปเดตในเบราว์เซอร์"
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Open Update Page in Browser"
+                                    else -> "ဘရောက်ဇာမှ Update ကြည့်မည်"
                                 }
                             )
                         }
@@ -330,10 +330,10 @@ fun AppUpdateDialog(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = when (language) {
-                                    DisplayLanguage.MYANMAR_BILINGUAL -> "ပြန်စစ်ဆေးမည်"
                                     DisplayLanguage.PAO_ONLY -> "စစ်ဆေꩻချာ"
                                     DisplayLanguage.THAI -> "ลองใหม่อีกครั้ง"
                                     DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Retry Check"
+                                    else -> "ပြန်စစ်ဆေးမည်"
                                 }
                             )
                         }
@@ -344,10 +344,10 @@ fun AppUpdateDialog(
 
                 Text(
                     text = when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "အကူအညီ / ဆက်သွယ်ရန်"
                         DisplayLanguage.PAO_ONLY -> "ဆက်သွယ်ႏရန်ႏ"
                         DisplayLanguage.THAI -> "ติดต่อผู้พัฒนา"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Contact Developer"
+                        else -> "အကူအညီ / ဆက်သွယ်ရန်"
                     },
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -395,10 +395,10 @@ fun AppUpdateDialog(
             TextButton(onClick = onDismiss) {
                 Text(
                     text = when (language) {
-                        DisplayLanguage.MYANMAR_BILINGUAL -> "ပိတ်မည်"
                         DisplayLanguage.PAO_ONLY -> "ပေ့ꩻ"
                         DisplayLanguage.THAI -> "ปิด"
                         DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Close"
+                        else -> "ပိတ်မည်"
                     }
                 )
             }

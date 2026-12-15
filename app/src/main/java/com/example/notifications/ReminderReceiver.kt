@@ -127,12 +127,14 @@ object ReminderScheduler {
                     DisplayLanguage.THAI -> "วันนี้เป็นวันพระ (วันอุโบสถ)"
                     DisplayLanguage.ENGLISH -> "Today is Uposatha Sabbath Day."
                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ဟန်ႏနီꩻနဝ်ꩻ ဥပုသ်နီꩻသွူ (Today is Uposatha Sabbath)."
+                    else -> "ယနေ့သည် ဥပုသ်နေ့ ဖြစ်ပါသည်။"
                 }
                 todayLunar.isSabbathEve || tomorrowLunar.isSabbath -> when (language) {
                     DisplayLanguage.MYANMAR_BILINGUAL -> "မနက်ဖြန်သည် ဥပုသ်နေ့ ဖြစ်ပါသည်။ (ယနေ့ အဖိတ်နေ့)"
                     DisplayLanguage.THAI -> "พรุ่งนี้เป็นวันพระ (วันนี้วันโกน)"
                     DisplayLanguage.ENGLISH -> "Tomorrow is Uposatha Sabbath Day (Today is Sabbath Eve)."
                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "မွူးရဝ်ꩻနီꩻနဝ်ꩻ ဥပုသ်နီꩻသွူ (Sabbath tomorrow)."
+                    else -> "မနက်ဖြန်သည် ဥပုသ်နေ့ ဖြစ်ပါသည်။"
                 }
                 else -> null
             }
@@ -142,6 +144,7 @@ object ReminderScheduler {
                     DisplayLanguage.THAI -> "ปฏิทินปะโอ • แจ้งเตือนวันพระ"
                     DisplayLanguage.ENGLISH -> "Pa'O Calendar • Sabbath"
                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ပအိုဝ်ႏပြက္ခဒိန် • ဥပုသ်နီꩻ"
+                    else -> "ပြက္ခဒိန် • ဥပုသ်နေ့"
                 }
                 postNotification(
                     context = context,
@@ -161,12 +164,14 @@ object ReminderScheduler {
                     DisplayLanguage.THAI -> "วันนี้: ${todayH.localizedTitleShort(language)}"
                     DisplayLanguage.ENGLISH -> "Today: ${todayH.titleEn}"
                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ဟန်ႏနီꩻ: ${todayH.titlePao} (${todayH.titleEn})"
+                    else -> "ယနေ့: ${todayH.titleMm} (${todayH.titleEn})"
                 }
                 tomorrowH != null -> when (language) {
                     DisplayLanguage.MYANMAR_BILINGUAL -> "မနက်ဖြန်: ${tomorrowH.titleMm} (${tomorrowH.titleEn})"
                     DisplayLanguage.THAI -> "พรุ่งนี้: ${tomorrowH.localizedTitleShort(language)}"
                     DisplayLanguage.ENGLISH -> "Tomorrow: ${tomorrowH.titleEn}"
                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "မွူးရဝ်ꩻနီꩻ: ${tomorrowH.titlePao} (${tomorrowH.titleEn})"
+                    else -> "မနက်ဖြန်: ${tomorrowH.titleMm} (${tomorrowH.titleEn})"
                 }
                 else -> null
             }
@@ -176,6 +181,7 @@ object ReminderScheduler {
                     DisplayLanguage.THAI -> "ปฏิทินปะโอ • วันสำคัญและวันหยุด"
                     DisplayLanguage.ENGLISH -> "Pa'O Calendar • Holiday"
                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ပအိုဝ်ႏပြက္ခဒိန် • ပွယ်ꩻတန်/ရုံးပိတ်ရက်"
+                    else -> "ပြက္ခဒိန် • ပွဲတော်နှင့် ရုံးပိတ်ရက်"
                 }
                 postNotification(
                     context = context,

@@ -142,16 +142,16 @@ fun DayDetailPanel(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val eraLabel = when (language) {
-                    DisplayLanguage.MYANMAR_BILINGUAL -> "သာသနာနှစ် $sasanaStr"
                     DisplayLanguage.THAI -> "พ.ศ. ${lunarDate.sasanaYear}"
                     DisplayLanguage.ENGLISH -> "Buddhist Era ${lunarDate.sasanaYear}"
                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "သာသနာႏနေင်ႏ $sasanaStr ဗာႏ"
+                    else -> "သာသနာနှစ် $sasanaStr"
                 }
                 val sakarajaLabel = when (language) {
-                    DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာနှစ် $myanmarStr"
                     DisplayLanguage.THAI -> "จ.ศ. ${lunarDate.myanmarYear}"
                     DisplayLanguage.ENGLISH -> "Myanmar Era ${lunarDate.myanmarYear}"
                     DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ကောဇာႏနေင်ႏ $myanmarStr ဗာႏ"
+                    else -> "မြန်မာနှစ် $myanmarStr"
                 }
                 Extruded3DText(
                     text = eraLabel,
@@ -254,9 +254,9 @@ fun DayDetailPanel(
                             text = when (language) {
                                 DisplayLanguage.PAO_ONLY -> "မွူးနီꩻအစီႏအစဉ်ႏတွမ်ႏ ရာႏသီႏချက်"
                                 DisplayLanguage.PAO_BILINGUAL -> "မွူးနီꩻရာႏသီႏချက် • Traditional Almanac"
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "နေ့ရက်ပြက္ခဒိန်အချက်အလက် • Almanac"
                                 DisplayLanguage.THAI -> "พยากรณ์ประจำวันและทิศพญานาค"
                                 DisplayLanguage.ENGLISH -> "Traditional Almanac & Nagahle"
+                                else -> "နေ့ရက်ပြက္ခဒိန်အချက်အလက် • Almanac"
                             },
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -265,9 +265,9 @@ fun DayDetailPanel(
                         val dragonText = when (language) {
                             DisplayLanguage.PAO_ONLY -> "နဂါးကတူႏလှည့် : $dirLocal"
                             DisplayLanguage.PAO_BILINGUAL -> "နဂါးကတူႏ : $dirLocal ($dirEn)"
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "နဂါးခေါင်းလှည့် : $dirLocal ($dirEn)"
                             DisplayLanguage.THAI -> "พญานาคหันหัว : ทิศ$dirLocal"
                             DisplayLanguage.ENGLISH -> "Dragon Head : $dirEn"
+                            else -> "နဂါးခေါင်းလှည့် : $dirLocal ($dirEn)"
                         }
                         Text(
                             text = dragonText,
@@ -293,11 +293,11 @@ fun DayDetailPanel(
                         AlmanacBadge3D(
                             icon = Icons.Rounded.SelfImprovement,
                             text = when (language) {
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "ဥပုသ်နေ့"
                                 DisplayLanguage.THAI -> "วันพระ (อุโบสถ)"
                                 DisplayLanguage.ENGLISH -> "Uposatha Sabbath"
                                 DisplayLanguage.PAO_ONLY -> "ဥပုသ်နီꩻ"
                                 DisplayLanguage.PAO_BILINGUAL -> "ဥပုသ်နီꩻ (Uposatha)"
+                                else -> "ဥပုသ်နေ့"
                             },
                             containerColor = SabbathTeal.copy(alpha = 0.16f),
                             contentColor = SabbathTeal
@@ -306,11 +306,11 @@ fun DayDetailPanel(
                         AlmanacBadge3D(
                             icon = Icons.Rounded.SelfImprovement,
                             text = when (language) {
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "အဖိတ်နေ့"
                                 DisplayLanguage.THAI -> "วันโกน (ก่อนวันพระ)"
                                 DisplayLanguage.ENGLISH -> "Sabbath Eve"
                                 DisplayLanguage.PAO_ONLY -> "အဖိတ်နီꩻ"
                                 DisplayLanguage.PAO_BILINGUAL -> "အဖိတ်နီꩻ (Sabbath Eve)"
+                                else -> "အဖိတ်နေ့"
                             },
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -322,10 +322,10 @@ fun DayDetailPanel(
                             icon = Icons.Rounded.AutoAwesome,
                             text = when (language) {
                                 DisplayLanguage.PAO_ONLY -> "ရက်ရာဇာ"
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "ရက်ရာဇာ (မင်္ဂလာနေ့)"
                                 DisplayLanguage.THAI -> "วันธงชัย (ฤกษ์ดี)"
                                 DisplayLanguage.ENGLISH -> "Yatyaza (Auspicious)"
                                 DisplayLanguage.PAO_BILINGUAL -> "ရက်ရာဇာ (Auspicious)"
+                                else -> "ရက်ရာဇာ (မင်္ဂလာနေ့)"
                             },
                             containerColor = AuspiciousGreen.copy(alpha = 0.16f),
                             contentColor = AuspiciousGreen
@@ -337,10 +337,10 @@ fun DayDetailPanel(
                             icon = Icons.Rounded.WarningAmber,
                             text = when (language) {
                                 DisplayLanguage.PAO_ONLY -> "ပြဿဒါး"
-                                DisplayLanguage.MYANMAR_BILINGUAL -> "ပြဿဒါး (သတိပြုရန်)"
                                 DisplayLanguage.THAI -> "วันโลกาวินาศ (ระวัง)"
                                 DisplayLanguage.ENGLISH -> "Pyathada (Caution)"
                                 DisplayLanguage.PAO_BILINGUAL -> "ပြဿဒါး (Caution)"
+                                else -> "ပြဿဒါး (သတိပြုရန်)"
                             },
                             containerColor = InauspiciousCoral.copy(alpha = 0.16f),
                             contentColor = InauspiciousCoral

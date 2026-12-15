@@ -70,11 +70,12 @@ val AppShapes = Shapes(
 @Composable
 fun PaOCalendarTheme(
     themePreference: ThemePreference = ThemePreference.SYSTEM,
+    isCharcoalEmerald: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themePreference) {
-        ThemePreference.SYSTEM -> isSystemInDarkTheme()
-        ThemePreference.LIGHT -> false
+        ThemePreference.SYSTEM -> isSystemInDarkTheme() || isCharcoalEmerald
+        ThemePreference.LIGHT -> isCharcoalEmerald
         ThemePreference.DARK -> true
     }
 

@@ -35,7 +35,7 @@ object AppShareUtils {
             "Pa'O Calendar • ပအိုဝ်ႏပြက္ခဒိန် (Android App)\n" +
                 "100% Offline traditional calendar in Myanmar, Pa'O, Thai & English with moon phases, Uposatha days, festivals & almanac.\n" +
                 "Download APK — ${BuildConfig.APP_RELEASE_PAGE_URL}"
-        DisplayLanguage.MYANMAR_BILINGUAL ->
+        else ->
             "ပအိုဝ်းပြက္ခဒိန် • Pa'O Calendar (Android App)\n" +
                 "မြန်မာ၊ ပအိုဝ်ႏ၊ ထိုင်း၊ English ၄ ဘာသာဖြင့် ဥပုသ်နေ့၊ လဆန်း/လဆုတ်၊ ရက်ရာဇာ/ပြဿဒါးနှင့် ပွဲတော်ရက်များကို အင်တာနက်မလိုဘဲ အခမဲ့ကြည့်ရှုနိုင်သော အက်ပ်။\n" +
                 "ဖုန်းထဲထည့်သွင်းရန် လင့်ခ် — ${BuildConfig.APP_RELEASE_PAGE_URL}"

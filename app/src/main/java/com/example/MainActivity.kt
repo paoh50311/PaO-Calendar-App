@@ -39,8 +39,10 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Cake
 import androidx.compose.material.icons.rounded.Celebration
+import androidx.compose.material.icons.rounded.Help
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NoteAlt
@@ -50,6 +52,13 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.WbTwilight
+import androidx.compose.material.icons.rounded.Widgets
+import com.example.BuildConfig
+import com.example.ui.components.FAQDialog
+import com.example.ui.components.MoreAppsDialog
+import com.example.ui.components.WidgetGuideDialog
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -91,6 +100,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ads.AdMobManager
@@ -145,7 +155,10 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            PaOCalendarTheme(themePreference = preferences.themePreference) {
+            PaOCalendarTheme(
+                themePreference = preferences.themePreference,
+                isCharcoalEmerald = preferences.themeBackground == ThemeBackgroundPreset.CHARCOAL_EMERALD
+            ) {
                 CompositionLocalProvider(LocalDensity provides scaledDensity) {
                     PaOCalendarApp(
                         viewModel = viewModel,
@@ -236,11 +249,34 @@ private fun PaOCalendarApp(
     val language = preferences.language
     val isAdsInitialized by AdMobManager.isInitialized.collectAsStateWithLifecycle()
     var showUpdateDialog by remember { mutableStateOf(false) }
+    var showWidgetDialog by remember { mutableStateOf(false) }
+    var showFaqDialog by remember { mutableStateOf(false) }
+    var showMoreAppsDialog by remember { mutableStateOf(false) }
 
     if (showUpdateDialog) {
         AppUpdateDialog(
             language = language,
             onDismiss = { showUpdateDialog = false }
+        )
+    }
+
+    if (showWidgetDialog) {
+        WidgetGuideDialog(
+            language = language,
+            onDismiss = { showWidgetDialog = false }
+        )
+    }
+
+    if (showFaqDialog) {
+        FAQDialog(
+            language = language,
+            onDismiss = { showFaqDialog = false }
+        )
+    }
+
+    if (showMoreAppsDialog) {
+        MoreAppsDialog(
+            onDismiss = { showMoreAppsDialog = false }
         )
     }
 
@@ -286,6 +322,18 @@ private fun PaOCalendarApp(
                 onShareApp = {
                     coroutineScope.launch { drawerState.close() }
                     AppShareUtils.shareDownloadLink(context, language)
+                },
+                onAddWidget = {
+                    coroutineScope.launch { drawerState.close() }
+                    showWidgetDialog = true
+                },
+                onFAQ = {
+                    coroutineScope.launch { drawerState.close() }
+                    showFaqDialog = true
+                },
+                onMoreApps = {
+                    coroutineScope.launch { drawerState.close() }
+                    showMoreAppsDialog = true
                 }
             )
         }
@@ -367,6 +415,9 @@ private fun PaOCalendarApp(
                                                     DisplayLanguage.THAI -> "วันสำคัญและเทศกาล"
                                                     DisplayLanguage.ENGLISH -> "Public & Pa'O Holidays"
                                                     DisplayLanguage.PAO_BILINGUAL -> "ပွယ်ꩻတန် & Holidays"
+                                                    DisplayLanguage.MON -> "တ္ၚဲကၟာတ်ရုင် ကေုာံ သဘင်ဂမၠိုင်"
+                                                    DisplayLanguage.SHAN -> "ဝၼ်းလိုဝ်ႈ လႄႈ ပွႆးထုင်းစံ"
+                                                    DisplayLanguage.KAREN -> "မုၢ်နံၤအိၣ်ဘှံး ဒီး ဘူၣ်လဲၤပွဲဖုံ"
                                                 },
                                                 onBack = viewModel::closeSecondary
                                             )
@@ -392,6 +443,9 @@ private fun PaOCalendarApp(
                                                     DisplayLanguage.THAI -> "แปลงวันที่"
                                                     DisplayLanguage.ENGLISH -> "Date Converter"
                                                     DisplayLanguage.PAO_BILINGUAL -> "ပြောင်ꩻနီꩻ • Date Converter"
+                                                    DisplayLanguage.MON -> "သၠာဲစၠောအ်စၟတ်တ္ၚဲ"
+                                                    DisplayLanguage.SHAN -> "လႅၵ်ႈလၢႆႈဝၼ်းထိ"
+                                                    DisplayLanguage.KAREN -> "ဆီတလဲ မုၢ်နံၤမုၢ်သီ"
                                                 },
                                                 onBack = viewModel::closeSecondary
                                             )
@@ -452,6 +506,7 @@ private fun PaOCalendarApp(
                                                 DisplayLanguage.MYANMAR_BILINGUAL -> dest.labelMm
                                                 DisplayLanguage.THAI -> dest.labelTh
                                                 DisplayLanguage.ENGLISH -> dest.labelEn
+                                                else -> dest.labelMm
                                             }
                                             NavigationBarItem(
                                                 selected = selected,
@@ -514,6 +569,7 @@ private fun PaOCalendarApp(
                                             DisplayLanguage.MYANMAR_BILINGUAL -> dest.labelMm
                                             DisplayLanguage.THAI -> dest.labelTh
                                             DisplayLanguage.ENGLISH -> dest.labelEn
+                                            else -> dest.labelMm
                                         }
                                         NavigationRailItem(
                                             selected = selected,
@@ -579,7 +635,10 @@ private fun PaOCalendarApp(
                                             selectedSubTab = uiState.almanacSubTab,
                                             preferences = preferences,
                                             onSelectSubTab = viewModel::selectAlmanacSubTab,
-                                            onOpenTool = viewModel::openSecondary
+                                            onOpenTool = viewModel::openSecondary,
+                                            onOpenDrawer = {
+                                                coroutineScope.launch { drawerState.open() }
+                                            }
                                         )
 
                                         AppTab.SETTINGS -> SettingsScreen(
@@ -593,7 +652,10 @@ private fun PaOCalendarApp(
                                                 viewModel.openSecondary(SecondaryDestination.THEMES)
                                             },
                                             onToggleSabbathReminder = viewModel::setSabbathReminder,
-                                            onToggleHolidayReminder = viewModel::setHolidayReminder
+                                            onToggleHolidayReminder = viewModel::setHolidayReminder,
+                                            onOpenDrawer = {
+                                                coroutineScope.launch { drawerState.open() }
+                                            }
                                         )
                                     }
                                 }
@@ -714,7 +776,10 @@ private fun PaODrawerContent(
     onSelectHome: () -> Unit,
     onOpenSecondary: (SecondaryDestination) -> Unit,
     onCheckUpdate: () -> Unit,
-    onShareApp: () -> Unit
+    onShareApp: () -> Unit,
+    onAddWidget: () -> Unit,
+    onFAQ: () -> Unit,
+    onMoreApps: () -> Unit
 ) {
     ModalDrawerSheet(
         modifier = Modifier.width(300.dp)
@@ -732,41 +797,55 @@ private fun PaODrawerContent(
                             colors = listOf(Color(0xFF1F4D36), Color(0xFF0E2B1E))
                         )
                     )
-                    .padding(horizontal = 20.dp, vertical = 22.dp)
+                    .padding(horizontal = 20.dp, vertical = 20.dp)
             ) {
-                Column {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_pao_flag_icon),
-                        contentDescription = "Pa'O National Flag",
-                        modifier = Modifier
-                            .size(62.dp)
-                            .shadow(8.dp, RoundedCornerShape(14.dp))
-                            .clip(RoundedCornerShape(14.dp))
-                            .border(1.5.dp, FullMoonGold, RoundedCornerShape(14.dp))
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "ပအိုဝ်းပြက္ခဒိန်"
-                            DisplayLanguage.THAI -> "ปฏิทินปะโอ"
-                            DisplayLanguage.ENGLISH -> "Pa'O Calendar"
-                            DisplayLanguage.PAO_ONLY, DisplayLanguage.PAO_BILINGUAL -> "ပအိုဝ်ႏပြက္ခဒိန်"
-                        },
-                        style = MaterialTheme.typography.titleLarge,
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
                         color = Color.White,
-                        extrudeColor = Color(0xFF07150E),
-                        depthDp = 1.6.dp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "မြန်မာ • ပအိုဝ်း • 100% Offline"
-                            DisplayLanguage.THAI -> "ปฏิทินปะโอ-พม่า • ออฟไลน์ 100%"
-                            else -> "Pa'O Calendar • 100% Offline"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = FullMoonGold
-                    )
+                        shadowElevation = 8.dp,
+                        modifier = Modifier.size(54.dp)
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(13.dp)
+                                    .background(Color(0xFFC62828))
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "၁၀၀",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Black,
+                                color = Color(0xFFE65100)
+                            )
+                            Text(
+                                text = "ပြက္ခဒိန်",
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF455A64)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(14.dp))
+
+                    Column {
+                        Extruded3DText(
+                            text = "Pa'O Calendar",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Color.White,
+                            extrudeColor = Color(0xFF07150E),
+                            depthDp = 1.4.dp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "v2.1 • 100% Offline",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = FullMoonGold
+                        )
+                    }
                 }
             }
 
@@ -775,12 +854,7 @@ private fun PaODrawerContent(
             NavigationDrawerItem(
                 label = {
                     Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "မူလစာမျက်နှာ"
-                            DisplayLanguage.PAO_ONLY -> "မူလလိတ်မဲ့ငါ"
-                            DisplayLanguage.THAI -> "หน้าหลักปฏิทิน"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Home Calendar"
-                        },
+                        text = "Home",
                         depthDp = 0.7.dp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -803,12 +877,7 @@ private fun PaODrawerContent(
             NavigationDrawerItem(
                 label = {
                     Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "ကိုယ်ပိုင်မှတ်စုများ"
-                            DisplayLanguage.PAO_ONLY -> "နမ်းတုဲင်မှတ်စု"
-                            DisplayLanguage.THAI -> "บันทึกส่วนตัว"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Personal Notes"
-                        },
+                        text = "My Notes",
                         depthDp = 0.7.dp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -833,12 +902,7 @@ private fun PaODrawerContent(
             NavigationDrawerItem(
                 label = {
                     Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "ရုံးပိတ်ရက်များ"
-                            DisplayLanguage.PAO_ONLY -> "မွူးနီꩻထူꩻတွမ်ႏ ပွယ်ꩻတန်"
-                            DisplayLanguage.THAI -> "วันหยุดและวันสำคัญ"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Public & Pa'O Holidays"
-                        },
+                        text = "Holidays",
                         depthDp = 0.7.dp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -863,12 +927,7 @@ private fun PaODrawerContent(
             NavigationDrawerItem(
                 label = {
                     Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "Theme ပြောင်းရန်"
-                            DisplayLanguage.PAO_ONLY -> "ပွိုင်ႏဖျင် Theme"
-                            DisplayLanguage.THAI -> "ธีมและภาพพื้นหลัง"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Themes & Photo BG"
-                        },
+                        text = "Change Theme",
                         depthDp = 0.7.dp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -892,15 +951,18 @@ private fun PaODrawerContent(
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp))
 
+            Text(
+                text = "Astrology & Others",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF90CAF9),
+                modifier = Modifier.padding(start = 18.dp, top = 2.dp, bottom = 4.dp)
+            )
+
             NavigationDrawerItem(
                 label = {
                     Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "ရက်စွဲပြောင်းရန်"
-                            DisplayLanguage.PAO_ONLY -> "ပြောင်ꩻမွူးနီꩻ"
-                            DisplayLanguage.THAI -> "แปลงวันที่"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Date Converter"
-                        },
+                        text = "Date Converter",
                         depthDp = 0.7.dp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -925,12 +987,7 @@ private fun PaODrawerContent(
             NavigationDrawerItem(
                 label = {
                     Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "အသက်တွက်ချက်ခြင်း"
-                            DisplayLanguage.PAO_ONLY -> "တွက်ချက်အသက်"
-                            DisplayLanguage.THAI -> "คำนวณอายุ"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Age Calculator"
-                        },
+                        text = "Age Calculator",
                         depthDp = 0.7.dp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -955,12 +1012,7 @@ private fun PaODrawerContent(
             NavigationDrawerItem(
                 label = {
                     Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "မင်္ဂလာအချိန်များ"
-                            DisplayLanguage.PAO_ONLY -> "မင်္ဂလာႏအခါႏ"
-                            DisplayLanguage.THAI -> "ฤกษ์งามยามดี"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Auspicious Times"
-                        },
+                        text = "Auspicious Times",
                         depthDp = 0.7.dp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -985,12 +1037,7 @@ private fun PaODrawerContent(
             NavigationDrawerItem(
                 label = {
                     Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "သက်ရောက်"
-                            DisplayLanguage.PAO_ONLY -> "သက်ရောက်"
-                            DisplayLanguage.THAI -> "ทักษา/ดวงชะตา"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Thet Yauk Astrology"
-                        },
+                        text = "Thet Yoke",
                         depthDp = 0.7.dp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1014,15 +1061,118 @@ private fun PaODrawerContent(
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp))
 
+            Text(
+                text = "Other",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF90CAF9),
+                modifier = Modifier.padding(start = 18.dp, top = 2.dp, bottom = 4.dp)
+            )
+
             NavigationDrawerItem(
                 label = {
                     Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "Pa'O Calendar Update"
-                            DisplayLanguage.PAO_ONLY -> "Pa'O Calendar Update"
-                            DisplayLanguage.THAI -> "อัปเดต Pa'O Calendar"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Pa'O Calendar Update"
-                        },
+                        text = "Add Widget",
+                        depthDp = 0.7.dp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
+                selected = false,
+                onClick = onAddWidget,
+                icon = {
+                    Glossy3DIconBadge(
+                        icon = Icons.Rounded.Widgets,
+                        contentDescription = null,
+                        size = 30.dp,
+                        shape = RoundedCornerShape(9.dp),
+                        topColor = Color(0xFF2E7D32),
+                        bottomColor = Color(0xFF1B5E20)
+                    )
+                },
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .testTag("drawer_widget")
+            )
+
+            NavigationDrawerItem(
+                label = {
+                    Extruded3DText(
+                        text = "More Apps",
+                        depthDp = 0.7.dp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
+                selected = false,
+                onClick = onMoreApps,
+                icon = {
+                    Glossy3DIconBadge(
+                        icon = Icons.Rounded.Apps,
+                        contentDescription = null,
+                        size = 30.dp,
+                        shape = RoundedCornerShape(9.dp),
+                        topColor = Color(0xFF00838F),
+                        bottomColor = Color(0xFF006064)
+                    )
+                },
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .testTag("drawer_more_apps")
+            )
+
+            NavigationDrawerItem(
+                label = {
+                    Extruded3DText(
+                        text = "FAQ",
+                        depthDp = 0.7.dp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
+                selected = false,
+                onClick = onFAQ,
+                icon = {
+                    Glossy3DIconBadge(
+                        icon = Icons.Rounded.Help,
+                        contentDescription = null,
+                        size = 30.dp,
+                        shape = RoundedCornerShape(9.dp),
+                        topColor = Color(0xFFE65100),
+                        bottomColor = Color(0xFFBF360C)
+                    )
+                },
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .testTag("drawer_faq")
+            )
+
+            NavigationDrawerItem(
+                label = {
+                    Extruded3DText(
+                        text = "About",
+                        depthDp = 0.7.dp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                },
+                selected = secondaryDestination == SecondaryDestination.ABOUT,
+                onClick = { onOpenSecondary(SecondaryDestination.ABOUT) },
+                icon = {
+                    Glossy3DIconBadge(
+                        icon = Icons.Rounded.Info,
+                        contentDescription = null,
+                        size = 30.dp,
+                        shape = RoundedCornerShape(9.dp),
+                        topColor = Color(0xFF5C6C7D),
+                        bottomColor = Color(0xFF35404D)
+                    )
+                },
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .testTag("drawer_about")
+            )
+
+            NavigationDrawerItem(
+                label = {
+                    Extruded3DText(
+                        text = "Pa'O Calendar Update",
                         depthDp = 0.7.dp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1047,12 +1197,7 @@ private fun PaODrawerContent(
             NavigationDrawerItem(
                 label = {
                     Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "အက်ပ် မျှဝေရန်"
-                            DisplayLanguage.PAO_ONLY -> "မျှဝေအက်ပ်"
-                            DisplayLanguage.THAI -> "แชร์แอป"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "Share App"
-                        },
+                        text = "Share App",
                         depthDp = 0.7.dp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -1070,36 +1215,6 @@ private fun PaODrawerContent(
                     )
                 },
                 modifier = Modifier.padding(horizontal = 12.dp)
-            )
-
-            NavigationDrawerItem(
-                label = {
-                    Extruded3DText(
-                        text = when (language) {
-                            DisplayLanguage.MYANMAR_BILINGUAL -> "အကြောင်းအရာ"
-                            DisplayLanguage.PAO_ONLY -> "အကျောင်ꩻခရာႏ"
-                            DisplayLanguage.THAI -> "เกี่ยวกับแอป"
-                            DisplayLanguage.ENGLISH, DisplayLanguage.PAO_BILINGUAL -> "About App"
-                        },
-                        depthDp = 0.7.dp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                },
-                selected = secondaryDestination == SecondaryDestination.ABOUT,
-                onClick = { onOpenSecondary(SecondaryDestination.ABOUT) },
-                icon = {
-                    Glossy3DIconBadge(
-                        icon = Icons.Rounded.Info,
-                        contentDescription = null,
-                        size = 30.dp,
-                        shape = RoundedCornerShape(9.dp),
-                        topColor = Color(0xFF5C6C7D),
-                        bottomColor = Color(0xFF35404D)
-                    )
-                },
-                modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .testTag("drawer_about")
             )
 
             Spacer(modifier = Modifier.height(16.dp))
